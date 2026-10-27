@@ -15,7 +15,7 @@ import {
   quoteInput,
 } from './useBookingState'
 import { quote, quoteLoading, quoteOk, refreshQuote } from './useQuote'
-import { cleanLicense, driverValid, submitted, touched } from './useDriverForm'
+import { cleanId, driverValid, submitted } from './useDriverForm'
 import { useBookingSteps } from './useBookingSteps'
 import { contractRequired } from './useContract'
 
@@ -100,20 +100,20 @@ export function useBookingFlow() {
     noUnits.value = false
     try {
       const d = booking.driver
+      const b = booking.billing
       const out = await publicService.createReservation({
         ...input,
         ...(needsAddress.value && booking.pickupAddress ? { pickupAddress: booking.pickupAddress.trim() } : {}),
         driver: {
           name: d.name.trim(),
-          documentType: d.documentType,
-          documentNumber: d.documentNumber.trim(),
           email: d.email.trim().toLowerCase(),
           phone: driverPhone(),
           country: d.country,
-          licenseNumber: cleanLicense(d.licenseNumber),
-          licenseExpiresAt: d.licenseExpiresAt,
-          licenseCountry: d.licenseCountry || d.country,
         },
+        billing:
+          b.type === 'invoice'
+            ? { type: 'invoice', name: b.name.trim(), idNumber: cleanId(b.idNumber), address: b.address.trim() }
+            : { type: 'final', name: '', idNumber: '', address: '' },
         language: locale.value,
         leadId: readLeadId(),
         attribution: getAttribution(),
@@ -138,12 +138,6 @@ export function useBookingFlow() {
       const err = e as ApiError
       if (err.status === 409) {
         noUnits.value = true
-        return
-      }
-      // La licencia no cubre la devolución: se corrige en este mismo paso, no en las fechas.
-      if ((err.data as { errorCode?: string } | undefined)?.errorCode === 'license_expired') {
-        touched.licenseExpiresAt = true
-        toast.error(err.message)
         return
       }
       toast.error(err.message || t('common.errors.generic'))

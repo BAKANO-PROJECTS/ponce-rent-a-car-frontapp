@@ -4,6 +4,7 @@ interface ImportMetaEnv {
   readonly VITE_API_BASE_URL: string
   readonly VITE_META_PIXEL_ID: string
   readonly VITE_GA4_ID: string
+  readonly VITE_GTM_ID: string
 }
 
 interface ImportMeta {
@@ -16,6 +17,8 @@ declare module 'vue-router' {
     title?: string
     seoKey?: string
     landing?: string
+    /** Documento legal que renderiza LegalView. */
+    legal?: 'terms' | 'privacy' | 'cookies' | 'cancellation'
     focus?: boolean
     noindex?: boolean
     layout?: 'public' | 'admin' | 'bare'

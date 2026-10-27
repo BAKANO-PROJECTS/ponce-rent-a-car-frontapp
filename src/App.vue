@@ -5,6 +5,7 @@ import TheHeader from '@/layout/TheHeader.vue'
 import TheFooter from '@/layout/TheFooter.vue'
 import TheTabBar from '@/layout/TheTabBar.vue'
 import ToastList from '@/components/ui/ToastList.vue'
+import CookieBanner from '@/components/cookies/CookieBanner.vue'
 import { useCatalogStore } from '@/stores/catalog'
 import { publicService } from '@/services/public.service'
 import { refineLocaleByCountry } from '@/i18n'
@@ -38,6 +39,8 @@ onMounted(() => {
     </main>
     <TheFooter v-if="layout === 'public' && !isFocus" />
     <TheTabBar v-if="layout === 'public' && !isFocus" />
+    <!-- El aviso de cookies no aplica al panel: ahí no hay medición de marketing. -->
+    <CookieBanner v-if="layout === 'public'" />
     <ToastList />
   </div>
 </template>

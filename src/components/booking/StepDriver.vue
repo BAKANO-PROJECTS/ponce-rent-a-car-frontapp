@@ -1,30 +1,23 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from '@/i18n'
 import { booking } from '@/composables/booking/useBookingState'
 import { fieldError, touched } from '@/composables/booking/useDriverForm'
 import { countryOptions } from '@/composables/booking/countries'
 import PhoneInput from '@/components/ui/PhoneInput.vue'
-import DriverLicenseFields from './DriverLicenseFields.vue'
+import BillingFields from './BillingFields.vue'
 import { noUnits } from '@/composables/booking/useBookingFlow'
 
-/** Paso 6: datos del conductor. Validación al salir de cada campo, con el teclado correcto en móvil. */
+/**
+ * Paso 6: solo lo necesario para apartar (nombre, celular, país, correo) y la
+ * facturación. Cédula y licencia van en fotos en el paso siguiente: el equipo
+ * las revisa antes de aprobar, así el cliente no digita datos dos veces.
+ */
 const emit = defineEmits<{ goto: [step: number] }>()
 const { t, locale } = useI18n()
 const d = booking.driver
 
 const countries = computed(() => countryOptions(locale.value))
-const isCedula = computed(() => d.documentType === 'cedula')
-
-// Fuera de Ecuador lo normal es pasaporte. El teléfono no se toca: su país
-// se elige en el propio campo (formato internacional, Ecuador por defecto).
-watch(
-  () => d.country,
-  (c) => {
-    if (c !== 'EC' && d.documentType === 'cedula' && !d.documentNumber) d.documentType = 'passport'
-  },
-)
-
 const blur = (name: string) => (touched[name] = true)
 </script>
 
@@ -50,37 +43,6 @@ const blur = (name: string) => (touched[name] = true)
       <p v-if="fieldError('name')" class="field__err">{{ fieldError('name') }}</p>
     </div>
 
-    <div class="field">
-      <span class="field__label">{{ t('booking.driver.docType') }}</span>
-      <div class="seg" role="radiogroup" :aria-label="t('booking.driver.docType')">
-        <span class="seg__thumb" :class="{ 'seg__thumb--right': !isCedula }" aria-hidden="true"></span>
-        <button type="button" class="seg__opt" role="radio" :aria-checked="isCedula" :class="{ 'seg__opt--on': isCedula }"
-          @click="d.documentType = 'cedula'">
-          <i class="fa-regular fa-id-card"></i>{{ t('booking.driver.cedula') }}
-        </button>
-        <button type="button" class="seg__opt" role="radio" :aria-checked="!isCedula" :class="{ 'seg__opt--on': !isCedula }"
-          @click="d.documentType = 'passport'">
-          <i class="fa-solid fa-passport"></i>{{ t('booking.driver.passport') }}
-        </button>
-      </div>
-    </div>
-
-    <div class="field" :class="{ 'field--err': fieldError('documentNumber') }">
-      <label for="drv-doc">{{ t('booking.driver.docNumber') }}</label>
-      <input id="drv-doc" v-model="d.documentNumber" type="text" :inputmode="isCedula ? 'numeric' : 'text'"
-        :maxlength="isCedula ? 10 : 20" autocomplete="off" autocapitalize="characters"
-        :aria-invalid="!!fieldError('documentNumber')" @blur="blur('documentNumber')" />
-      <p v-if="fieldError('documentNumber')" class="field__err">{{ fieldError('documentNumber') }}</p>
-    </div>
-
-    <div class="field" :class="{ 'field--err': fieldError('email') }">
-      <label for="drv-email">{{ t('booking.driver.email') }}</label>
-      <input id="drv-email" v-model="d.email" type="email" inputmode="email" autocomplete="email" autocapitalize="off"
-        spellcheck="false" :aria-invalid="!!fieldError('email')" @blur="blur('email')" />
-      <p v-if="fieldError('email')" class="field__err">{{ fieldError('email') }}</p>
-      <p v-else class="field__hint">{{ t('booking.driver.emailHint') }}</p>
-    </div>
-
     <div class="field" :class="{ 'field--err': fieldError('phone') }">
       <PhoneInput id="drv-phone" v-model="d.phone" :label="t('booking.driver.phone')" :invalid="!!fieldError('phone')"
         @blur="blur('phone')" />
@@ -101,7 +63,17 @@ const blur = (name: string) => (touched[name] = true)
       </div>
     </div>
 
-    <DriverLicenseFields />
+    <div class="field" :class="{ 'field--err': fieldError('email') }">
+      <label for="drv-email">{{ t('booking.driver.email') }}</label>
+      <input id="drv-email" v-model="d.email" type="email" inputmode="email" autocomplete="email" autocapitalize="off"
+        spellcheck="false" :aria-invalid="!!fieldError('email')" @blur="blur('email')" />
+      <p v-if="fieldError('email')" class="field__err">{{ fieldError('email') }}</p>
+      <p v-else class="field__hint">{{ t('booking.driver.emailHint') }}</p>
+    </div>
+
+    <p class="driver__docs"><i class="fa-solid fa-camera"></i>{{ t('booking.driver.docsLater') }}</p>
+
+    <BillingFields />
 
     <p class="driver__privacy"><i class="fa-solid fa-lock"></i>{{ t('booking.driver.privacy') }}</p>
   </form>
@@ -131,6 +103,19 @@ const blur = (name: string) => (touched[name] = true)
     }
   }
 
+  &__docs {
+    @include flex(row, flex-start, flex-start, 0.5rem);
+    padding: 0.75rem 0.9rem;
+    border-radius: $radius-md;
+    background: $blue-soft;
+    font-size: $text-xs;
+    color: $blue-deep;
+
+    i {
+      margin-top: 0.15rem;
+    }
+  }
+
   &__privacy {
     @include flex(row, center, flex-start, 0.5rem);
     font-size: $text-xs;
@@ -139,7 +124,7 @@ const blur = (name: string) => (touched[name] = true)
 }
 
 .field {
-  &__label {
+  label {
     display: block;
     font-size: 0.82rem;
     font-weight: 600;
@@ -168,8 +153,6 @@ const blur = (name: string) => (touched[name] = true)
     color: $ink-muted;
   }
 
-
-
   &__select {
     position: relative;
 
@@ -186,45 +169,6 @@ const blur = (name: string) => (touched[name] = true)
       font-size: 0.8rem;
       color: $ink-muted;
       pointer-events: none;
-    }
-  }
-}
-
-.seg {
-  position: relative;
-  @include flex(row, stretch, flex-start);
-  padding: 4px;
-  border-radius: $radius-pill;
-  background: $sand;
-
-  &__thumb {
-    position: absolute;
-    top: 4px;
-    left: 4px;
-    width: calc(50% - 4px);
-    height: calc(100% - 8px);
-    border-radius: $radius-pill;
-    background: $surface;
-    box-shadow: $shadow-sm;
-    transition: transform 0.45s $ease-spring;
-
-    &--right {
-      transform: translateX(100%);
-    }
-  }
-
-  &__opt {
-    position: relative;
-    flex: 1;
-    min-height: $tap;
-    @include flex(row, center, center, 0.5rem);
-    font-weight: 700;
-    font-size: $text-sm;
-    color: $ink-muted;
-    transition: color 0.25s ease;
-
-    &--on {
-      color: $ink;
     }
   }
 }

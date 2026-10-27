@@ -52,7 +52,7 @@ onMounted(load)
     </p>
 
     <template v-else-if="contract">
-      <ContractSeal v-if="signed" :acceptance="contract.acceptance" :hash="contract.hash" :version="contract.version" />
+      <ContractSeal v-if="signed" :acceptance="contract.acceptance" :version="contract.version" />
       <p v-else-if="canAccept && contract.required" class="ccard__muted">{{ t('booking.contract.requiredNote') }}</p>
 
       <div class="ccard__actions">
@@ -70,11 +70,10 @@ onMounted(load)
         <ContractAcceptForm
           v-if="canAccept"
           v-model:checked="form.checked"
-          v-model:name="form.name"
-          v-model:document-number="form.documentNumber"
           :errors="errors"
           :submitting="submitting"
           @submit="onAccept"
+          @summary="open = true"
         />
       </div>
     </template>

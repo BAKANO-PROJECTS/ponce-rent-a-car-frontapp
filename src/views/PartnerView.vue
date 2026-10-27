@@ -3,101 +3,121 @@ import { computed } from 'vue'
 import { useI18n } from '@/i18n'
 import { businessSchema } from '@/composables/useSeo'
 import { usePageSeo } from '@/composables/content/usePageSeo'
+import { useBusiness } from '@/composables/content/useBusiness'
 import { IMAGES } from '@/composables/content/images'
 import PageHero from '@/components/content/PageHero.vue'
 import PageSection from '@/components/content/PageSection.vue'
 import BenefitGrid from '@/components/content/BenefitGrid.vue'
 import StepsList from '@/components/content/StepsList.vue'
-import PartnerForm from '@/components/content/PartnerForm.vue'
+import AffiliateForm from '@/components/content/AffiliateForm.vue'
 
+/**
+ * /socio-sobre-ruedas: programa de afiliados. Agentes de viaje, hoteles,
+ * conserjes y profesionales que recomiendan la flota y ganan por cada reserva.
+ */
 const { t } = useI18n()
+const biz = useBusiness()
 
 const benefitIcons: Record<string, string> = {
-  income: 'fa-solid fa-sack-dollar',
-  managed: 'fa-solid fa-clipboard-check',
-  care: 'fa-solid fa-screwdriver-wrench',
-  clear: 'fa-solid fa-file-contract',
+  commission: 'fa-solid fa-sack-dollar',
+  corporate: 'fa-solid fa-building-circle-check',
+  zero: 'fa-solid fa-hand-holding-heart',
+  track: 'fa-solid fa-list-check',
 }
 const benefits = computed(() =>
   Object.entries(benefitIcons).map(([k, icon]) => ({
     icon,
-    title: t(`content.partner.benefits.${k}.title`),
-    text: t(`content.partner.benefits.${k}.text`),
+    title: t(`content.affiliate.benefits.${k}.title`),
+    text: t(`content.affiliate.benefits.${k}.text`),
   })),
 )
 
+const stepIcons = [
+  'fa-solid fa-paper-plane',
+  'fa-solid fa-ticket',
+  'fa-solid fa-share-nodes',
+  'fa-solid fa-wallet',
+]
 const steps = computed(() =>
-  (['send', 'review', 'inspect', 'earn'] as const).map((k, i) => ({
-    icon: [
-      'fa-solid fa-paper-plane',
-      'fa-solid fa-user-check',
-      'fa-solid fa-magnifying-glass',
-      'fa-solid fa-chart-line',
-    ][i] ?? '',
-    title: t(`content.partner.steps.${k}.title`),
-    text: t(`content.partner.steps.${k}.text`),
+  (['apply', 'code', 'refer', 'earn'] as const).map((k, i) => ({
+    icon: stepIcons[i] ?? '',
+    title: t(`content.affiliate.steps.${k}.title`),
+    text: t(`content.affiliate.steps.${k}.text`),
   })),
 )
 
 const { h1, intro } = usePageSeo({
-  key: () => 'partner',
-  fallback: () => 'content.partner.seo',
+  key: () => 'affiliate',
+  fallback: () => 'content.affiliate.seo',
   image: () => IMAGES.partner,
   schema: () => businessSchema(),
 })
 </script>
 
 <template>
-  <div class="partner">
+  <div class="affiliate">
     <PageHero
-      :eyebrow="t('content.partner.eyebrow')"
+      :eyebrow="t('content.affiliate.eyebrow')"
       icon="fa-solid fa-handshake"
       :title="h1"
       :intro="intro"
       :image="IMAGES.partner"
-      :image-alt="t('content.partner.heroAlt')"
+      :image-alt="t('content.affiliate.heroAlt')"
     >
       <template #actions>
-        <a href="#socio-form" class="btn btn--primary btn--lg">
-          {{ t('content.partner.heroCta') }}
+        <a href="#afiliado-form" class="btn btn--primary btn--lg">
+          {{ t('content.affiliate.heroCta') }}
           <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
+        </a>
+        <a
+          :href="biz.waLink(t('content.cta.waMessage'))"
+          target="_blank"
+          rel="noopener"
+          class="btn btn--ghost-light btn--lg"
+          @click="biz.onWhatsapp('affiliate_hero')"
+        >
+          <i class="fa-brands fa-whatsapp" aria-hidden="true"></i
+          >{{ t('content.affiliate.heroWa') }}
         </a>
       </template>
     </PageHero>
 
     <PageSection
-      id="partner-why"
-      :eyebrow="t('content.partner.whyEyebrow')"
-      :title="t('content.partner.whyTitle')"
-      :lead="t('content.partner.whyLead')"
+      id="affiliate-who"
+      :eyebrow="t('content.affiliate.whoEyebrow')"
+      :title="t('content.affiliate.whoTitle')"
+      :lead="t('content.affiliate.whoLead')"
     >
       <BenefitGrid :items="benefits" />
     </PageSection>
 
     <PageSection
-      id="partner-steps"
+      id="affiliate-steps"
       tone="sand"
-      :eyebrow="t('content.partner.stepsEyebrow')"
-      :title="t('content.partner.stepsTitle')"
+      :eyebrow="t('content.affiliate.stepsEyebrow')"
+      :title="t('content.affiliate.stepsTitle')"
     >
       <StepsList :steps="steps" />
     </PageSection>
 
-    <section id="socio-form" class="partner__form" aria-labelledby="partner-form-title">
-      <div class="partner__inner">
-        <div v-reveal class="partner__copy">
-          <p class="partner__eyebrow">{{ t('content.partner.formEyebrow') }}</p>
-          <h2 id="partner-form-title" class="partner__title">
-            {{ t('content.partner.formTitle') }}
+    <section id="afiliado-form" class="affiliate__form" aria-labelledby="affiliate-form-title">
+      <div class="affiliate__inner">
+        <div v-reveal class="affiliate__copy">
+          <p class="affiliate__eyebrow">{{ t('content.affiliate.formEyebrow') }}</p>
+          <h2 id="affiliate-form-title" class="affiliate__title">
+            {{ t('content.affiliate.formTitle') }}
           </h2>
-          <p class="partner__lead">{{ t('content.partner.formLead') }}</p>
-          <p class="partner__v1">
-            <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
-            {{ t('content.partner.reviewNote') }}
-          </p>
+          <p class="affiliate__lead">{{ t('content.affiliate.formLead') }}</p>
+          <RouterLink to="/socio-propietario" class="affiliate__owner">
+            <i class="fa-solid fa-key" aria-hidden="true"></i>
+            <span
+              >{{ t('common.nav.ownerPartner') }}: {{ t('common.footer.ownerPartnerText') }}</span
+            >
+            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          </RouterLink>
         </div>
-        <div v-reveal="120" class="partner__card">
-          <PartnerForm />
+        <div v-reveal="120" class="affiliate__card">
+          <AffiliateForm />
         </div>
       </div>
     </section>
@@ -105,7 +125,7 @@ const { h1, intro } = usePageSeo({
 </template>
 
 <style scoped lang="scss">
-.partner {
+.affiliate {
   &__form {
     padding: $space-xl 0;
     background: $navy;
@@ -155,15 +175,28 @@ const { h1, intro } = usePageSeo({
     color: $on-dark-soft;
   }
 
-  &__v1 {
-    margin-top: 1.25rem;
-    @include flex(row, flex-start, flex-start, 0.6rem);
-    color: $accent;
-    font-weight: 600;
+  // Puente al otro programa: quien tiene un auto y no clientes va a /socio-propietario
+  &__owner {
+    @include flex(row, center, flex-start, 0.6rem);
+    margin-top: 1.5rem;
+    padding: 0.8rem 1rem;
+    border-radius: $radius-md;
+    border: 1px dashed rgba($on-dark, 0.3);
+    color: $on-dark-soft;
     font-size: $text-sm;
+    transition: border-color 0.25s ease;
+    @include focus-ring($accent);
 
-    i {
-      margin-top: 0.2rem;
+    span {
+      flex: 1;
+    }
+
+    i:first-child {
+      color: $accent;
+    }
+
+    &:hover {
+      border-color: $accent;
     }
   }
 }

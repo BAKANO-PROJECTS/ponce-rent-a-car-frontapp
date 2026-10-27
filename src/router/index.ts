@@ -9,7 +9,12 @@ import adminRoutes from './admin.routes'
  * la misma página se presenta en ES o EN según la preferencia del visitante.
  */
 const routes: Array<RouteRecordRaw> = [
-  { path: '/', name: 'Home', component: () => import('@/views/HomeView.vue'), meta: { seoKey: 'home' } },
+  {
+    path: '/',
+    name: 'Home',
+    component: () => import('@/views/HomeView.vue'),
+    meta: { seoKey: 'home' },
+  },
 
   // Ruta A — Ayúdame a elegir
   {
@@ -42,8 +47,17 @@ const routes: Array<RouteRecordRaw> = [
   },
 
   // Flota y contenido
-  { path: '/vehiculos', name: 'Fleet', component: () => import('@/views/FleetView.vue'), meta: { seoKey: 'fleet' } },
-  { path: '/vehiculos/:slug', name: 'Category', component: () => import('@/views/CategoryView.vue') },
+  {
+    path: '/vehiculos',
+    name: 'Fleet',
+    component: () => import('@/views/FleetView.vue'),
+    meta: { seoKey: 'fleet' },
+  },
+  {
+    path: '/vehiculos/:slug',
+    name: 'Category',
+    component: () => import('@/views/CategoryView.vue'),
+  },
   { path: '/vehiculos/:slug/:unit', name: 'Unit', component: () => import('@/views/UnitView.vue') },
   {
     path: '/alquiler-autos-aeropuerto-guayaquil',
@@ -52,7 +66,12 @@ const routes: Array<RouteRecordRaw> = [
     meta: { seoKey: 'airport' },
   },
   { path: '/aeropuerto', redirect: '/alquiler-autos-aeropuerto-guayaquil' },
-  { path: '/empresas', name: 'Business', component: () => import('@/views/BusinessView.vue'), meta: { seoKey: 'business' } },
+  {
+    path: '/empresas',
+    name: 'Business',
+    component: () => import('@/views/BusinessView.vue'),
+    meta: { seoKey: 'business' },
+  },
   {
     path: '/promociones',
     name: 'Promotions',
@@ -71,7 +90,11 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import('@/views/GuidesView.vue'),
     meta: { seoKey: 'guides' },
   },
-  { path: '/guias-de-viaje/:slug', name: 'Guide', component: () => import('@/views/GuideView.vue') },
+  {
+    path: '/guias-de-viaje/:slug',
+    name: 'Guide',
+    component: () => import('@/views/GuideView.vue'),
+  },
   {
     path: '/preguntas-frecuentes',
     name: 'Faq',
@@ -82,7 +105,45 @@ const routes: Array<RouteRecordRaw> = [
     path: '/socio-sobre-ruedas',
     name: 'Partner',
     component: () => import('@/views/PartnerView.vue'),
-    meta: { seoKey: 'partner' },
+    meta: { seoKey: 'affiliate' },
+  },
+  {
+    path: '/socio-propietario',
+    name: 'OwnerPartner',
+    component: () => import('@/views/OwnerPartnerView.vue'),
+    meta: { seoKey: 'owner-partner' },
+  },
+  {
+    path: '/trabaja-con-nosotros',
+    name: 'Careers',
+    component: () => import('@/views/CareersView.vue'),
+    meta: { seoKey: 'careers' },
+  },
+
+  // Legal: una vista, cuatro documentos
+  {
+    path: '/terminos-y-condiciones',
+    name: 'Terms',
+    component: () => import('@/views/legal/LegalView.vue'),
+    meta: { legal: 'terms' },
+  },
+  {
+    path: '/politica-de-privacidad',
+    name: 'Privacy',
+    component: () => import('@/views/legal/LegalView.vue'),
+    meta: { legal: 'privacy' },
+  },
+  {
+    path: '/politica-de-cookies',
+    name: 'CookiePolicy',
+    component: () => import('@/views/legal/LegalView.vue'),
+    meta: { legal: 'cookies' },
+  },
+  {
+    path: '/politica-de-cancelacion',
+    name: 'Cancellation',
+    component: () => import('@/views/legal/LegalView.vue'),
+    meta: { legal: 'cancellation' },
   },
   {
     path: '/ponces-renaissance',
@@ -90,7 +151,12 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import('@/views/RenaissanceView.vue'),
     meta: { seoKey: 'renaissance' },
   },
-  { path: '/contacto', name: 'Contact', component: () => import('@/views/ContactView.vue'), meta: { seoKey: 'contact' } },
+  {
+    path: '/contacto',
+    name: 'Contact',
+    component: () => import('@/views/ContactView.vue'),
+    meta: { seoKey: 'contact' },
+  },
 
   // Landings SEO prioritarias del brief
   {

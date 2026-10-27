@@ -12,18 +12,20 @@ const { t } = useI18n()
 const root = ref<HTMLElement | null>(null)
 useHeroIntro(root)
 
-// Cerro Santa Ana, Las Peñas y el faro desde el Malecón 2000: Guayaquil a la
-// primera mirada. Servida desde /public en WebP; en móvil va un recorte
-// vertical centrado en el cerro. Crédito (CC BY-SA 4.0) en el footer.
-const base = '/images/hero/guayaquil-cerro-santa-ana'
+// SUV en movimiento por un malecón con palmeras al atardecer: la escena que
+// Victor pidió (auto moderno + ciudad costera). Foto de Trac Vu en Unsplash
+// (unsplash.com/photos/O3IKNNI0748), Unsplash License: uso comercial libre,
+// sin obligación de crédito. Servida desde /public en WebP; en móvil va un
+// recorte vertical centrado en el auto.
+const base = '/images/hero/guayaquil-malecon-suv'
 const landscape = [1280, 1920, 2560].map((w) => `${base}-${w}.webp ${w}w`).join(', ')
 const portrait = [720, 1080].map((w) => `${base}-portrait-${w}.webp ${w}w`).join(', ')
 
 const words = computed(() => t('home.hero.title').split(' '))
 const chips = computed(() => [
-  { icon: 'fa-solid fa-plane-arrival', label: t('home.hero.trust.airport') },
-  { icon: 'fa-solid fa-circle-check', label: t('home.hero.trust.condition') },
-  { icon: 'fa-solid fa-shield-halved', label: t('home.hero.trust.secure') },
+  { icon: 'fa-solid fa-bolt', label: t('home.hero.trust.lines') },
+  { icon: 'fa-solid fa-language', label: t('home.hero.trust.bilingual') },
+  { icon: 'fa-solid fa-circle-check', label: t('home.hero.trust.clear') },
 ])
 </script>
 
@@ -33,7 +35,7 @@ const chips = computed(() => [
       <picture>
         <source media="(max-width: 767px)" type="image/webp" :srcset="portrait" sizes="100vw" />
         <source type="image/webp" :srcset="landscape" sizes="100vw" />
-        <img :src="`${base}-1920.webp`" alt="" width="1920" height="1280" fetchpriority="high" decoding="async" />
+        <img :src="`${base}-1920.webp`" alt="" width="1920" height="1277" fetchpriority="high" decoding="async" />
       </picture>
     </div>
     <div class="hero__veil" aria-hidden="true"></div>
@@ -107,13 +109,13 @@ const chips = computed(() => [
       height: 115%;
       margin-top: -7%;
       object-fit: cover;
-      // Móvil: el faro y el cerro quedan entre el título y las tarjetas.
-      object-position: 50% 42%;
+      // Móvil: el auto queda entre el título y las tarjetas.
+      object-position: 50% 55%;
 
       @include from('lg') {
-        // Desktop: el texto va a la izquierda; se sube el encuadre para que el
-        // faro y las casas de colores respiren a la derecha del título.
-        object-position: 50% 38%;
+        // Desktop: el texto va a la izquierda sobre las palmeras; el auto
+        // respira a la derecha, bajo las tarjetas.
+        object-position: 60% 50%;
       }
     }
   }
@@ -125,12 +127,12 @@ const chips = computed(() => [
     z-index: -1;
     background:
       radial-gradient(120% 70% at 85% 10%, rgba($accent, 0.14), transparent 55%),
-      linear-gradient(180deg, rgba($navy, 0.8) 0%, rgba($navy, 0.3) 40%, rgba($navy, 0.62) 64%, $navy 100%);
+      linear-gradient(180deg, rgba($navy, 0.86) 0%, rgba($navy, 0.42) 40%, rgba($navy, 0.6) 62%, $navy 100%);
 
     @include from('lg') {
       background:
         radial-gradient(90% 80% at 90% 20%, rgba($accent, 0.12), transparent 55%),
-        linear-gradient(90deg, rgba($navy, 0.92) 0%, rgba($navy, 0.6) 55%, rgba($navy, 0.35) 100%),
+        linear-gradient(90deg, rgba($navy, 0.94) 0%, rgba($navy, 0.62) 50%, rgba($navy, 0.3) 100%),
         linear-gradient(180deg, transparent 60%, $navy 100%);
     }
   }

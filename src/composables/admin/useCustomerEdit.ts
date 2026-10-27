@@ -10,6 +10,8 @@ export interface CustomerForm {
   name: string
   email: string
   phone: string
+  documentType: 'cedula' | 'passport'
+  documentNumber: string
   licenseNumber: string
   licenseExpiresAt: string
   licenseCountry: string
@@ -27,6 +29,8 @@ export function useCustomerEdit(customer: Ref<CustomerDetail | null>) {
     name: '',
     email: '',
     phone: '',
+    documentType: 'cedula',
+    documentNumber: '',
     licenseNumber: '',
     licenseExpiresAt: '',
     licenseCountry: '',
@@ -40,6 +44,8 @@ export function useCustomerEdit(customer: Ref<CustomerDetail | null>) {
       name: c.name,
       email: c.email,
       phone: c.phone,
+      documentType: c.documentType || 'cedula',
+      documentNumber: c.documentNumber || '',
       licenseNumber: c.licenseNumber || '',
       licenseExpiresAt: c.licenseExpiresAt || '',
       licenseCountry: c.licenseCountry || c.country || 'EC',
@@ -53,6 +59,9 @@ export function useCustomerEdit(customer: Ref<CustomerDetail | null>) {
     if (form.name.trim().length < 3) e.name = 'Escribe el nombre completo'
     if (!EMAIL_RE.test(form.email.trim())) e.email = 'Correo no válido'
     if (!form.phone) e.phone = 'Teléfono no válido'
+    const doc = form.documentNumber.replace(/[\s.-]/g, '').toUpperCase()
+    if (doc && form.documentType === 'cedula' && !/^\d{10}$/.test(doc)) e.documentNumber = 'La cédula tiene 10 dígitos'
+    if (doc && form.documentType === 'passport' && !/^[A-Z0-9]{5,20}$/.test(doc)) e.documentNumber = 'Pasaporte no válido'
     if (form.licenseNumber.trim() && !isValidLicense(form.licenseNumber))
       e.licenseNumber = 'Entre 4 y 20 letras o números'
     return e
@@ -67,6 +76,8 @@ export function useCustomerEdit(customer: Ref<CustomerDetail | null>) {
       name: form.name.trim(),
       email: form.email.trim().toLowerCase(),
       phone: form.phone,
+      documentType: form.documentType,
+      documentNumber: form.documentNumber.replace(/[\s.-]/g, '').toUpperCase(),
       licenseNumber: form.licenseNumber.trim() ? cleanLicense(form.licenseNumber) : '',
       licenseExpiresAt: form.licenseExpiresAt,
       licenseCountry: form.licenseCountry,

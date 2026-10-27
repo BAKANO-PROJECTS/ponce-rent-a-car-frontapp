@@ -7,17 +7,38 @@ import { track } from '@/composables/useAnalytics'
 import OptionCard from '@/components/ui/OptionCard.vue'
 import { booking, localDays } from '@/composables/booking/useBookingState'
 import { quote } from '@/composables/booking/useQuote'
-import type { MileageOption } from '@/types'
+import type { MileageOption, MileageRules } from '@/types'
 
-/** Paso 3: kilometraje. Se explica la cuenta con los días reales de esta renta. */
+/**
+ * Paso 3: kilometraje. Ilimitado viene incluido (o con su precio si la
+ * categoría lo cobra); limitado es la opción para ahorrar, con la cuenta
+ * hecha con los días reales de esta renta. Reglas por categoría si las tiene.
+ */
 const { t } = useI18n()
 const catalog = useCatalogStore()
 
-const m = computed(() => catalog.config?.booking.mileage ?? { limitedKmPerDay: 150, extraKmPrice: 25, unlimitedPricePerDay: 2500 })
+const FALLBACK: MileageRules = { limitedKmPerDay: 150, extraKmPrice: 25, unlimitedPricePerDay: 0, limitedDiscountPerDay: 0 }
+const m = computed<MileageRules>(() => {
+  const own = catalog.bySlug(booking.categorySlug)?.mileage
+  const general = catalog.config?.booking.mileage
+  return { ...FALLBACK, ...(general || {}), ...(own || {}) }
+})
 const days = computed(() => quote.value?.days || localDays.value || 1)
-const includedKm = computed(() => quote.value?.mileageInfo.includedKm ?? m.value.limitedKmPerDay * days.value)
-const extraPrice = computed(() => money(quote.value?.mileageInfo.extraKmPrice ?? m.value.extraKmPrice, true))
+const includedKm = computed(() => m.value.limitedKmPerDay * days.value)
+const extraPrice = computed(() => money(m.value.extraKmPrice, true))
+const saving = computed(() => m.value.limitedDiscountPerDay * days.value)
 const daysLabel = computed(() => (days.value === 1 ? t('booking.bar.oneDay') : t('booking.bar.days', { n: days.value })))
+
+const unlimitedPrice = computed(() =>
+  m.value.unlimitedPricePerDay
+    ? t('booking.mileage.unlimitedPrice', { price: money(m.value.unlimitedPricePerDay) })
+    : t('booking.mileage.included'),
+)
+const limitedPrice = computed(() =>
+  m.value.limitedDiscountPerDay
+    ? t('booking.mileage.limitedSave', { price: money(m.value.limitedDiscountPerDay) })
+    : t('booking.mileage.included'),
+)
 
 function choose(value: MileageOption) {
   booking.mileage = value
@@ -28,10 +49,19 @@ function choose(value: MileageOption) {
 <template>
   <div class="mileage" role="radiogroup">
     <OptionCard
+      icon="fa-solid fa-infinity"
+      :title="t('booking.mileage.unlimitedTitle')"
+      :subtitle="t('booking.mileage.unlimitedSub')"
+      :badge="m.unlimitedPricePerDay ? '' : t('booking.mileage.recommended')"
+      :price="unlimitedPrice"
+      :selected="booking.mileage === 'unlimited'"
+      @select="choose('unlimited')"
+    />
+    <OptionCard
       icon="fa-solid fa-gauge"
       :title="t('booking.mileage.limitedTitle')"
       :subtitle="t('booking.mileage.limitedSub', { km: m.limitedKmPerDay, price: extraPrice })"
-      :price="t('booking.mileage.included')"
+      :price="limitedPrice"
       :selected="booking.mileage === 'limited'"
       @select="choose('limited')"
     />
@@ -40,17 +70,10 @@ function choose(value: MileageOption) {
         <i class="fa-solid fa-calculator"></i>
         <span>
           {{ t('booking.mileage.how', { km: m.limitedKmPerDay, days: daysLabel, total: includedKm, price: extraPrice }) }}
+          <strong v-if="saving">{{ t('booking.mileage.savingTotal', { amount: money(saving) }) }}</strong>
         </span>
       </p>
     </Transition>
-    <OptionCard
-      icon="fa-solid fa-infinity"
-      :title="t('booking.mileage.unlimitedTitle')"
-      :subtitle="t('booking.mileage.unlimitedSub')"
-      :price="t('booking.mileage.unlimitedPrice', { price: money(m.unlimitedPricePerDay) })"
-      :selected="booking.mileage === 'unlimited'"
-      @select="choose('unlimited')"
-    />
   </div>
 </template>
 
@@ -69,6 +92,12 @@ function choose(value: MileageOption) {
 
     i {
       margin-top: 0.2rem;
+    }
+
+    strong {
+      display: block;
+      margin-top: 0.3rem;
+      color: $success;
     }
   }
 }

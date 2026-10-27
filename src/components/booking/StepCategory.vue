@@ -1,22 +1,41 @@
 <script setup lang="ts">
+import { ref, watch } from 'vue'
 import { useI18n } from '@/i18n'
-import { money } from '@/utils/format'
 import { useCatalogStore } from '@/stores/catalog'
 import { track } from '@/composables/useAnalytics'
 import { booking } from '@/composables/booking/useBookingState'
-import type { Category } from '@/types'
+import CategoryAccordion from './CategoryAccordion.vue'
+import type { Category, CategoryUnit } from '@/types'
 
-/** Paso 1: tarjetas grandes con foto. Tocar una elige y avanza. */
+/**
+ * Paso 1: las categorías con su "desde". Tocar una despliega sus modelos
+ * (filtro manual/automático) sin cambiar de página; elegir un modelo o la
+ * categoría entera avanza a las fechas.
+ */
 const emit = defineEmits<{ picked: [] }>()
-const { t, tx } = useI18n()
+const { t } = useI18n()
 const catalog = useCatalogStore()
 
-function pick(c: Category) {
+const open = ref(booking.categorySlug)
+watch(
+  () => booking.categorySlug,
+  (slug) => {
+    if (slug) open.value = slug
+  },
+)
+
+function toggle(c: Category) {
+  open.value = open.value === c.slug ? '' : c.slug
+}
+
+function pick(c: Category, unit: CategoryUnit | null) {
   if (c.availableUnits === 0) return
+  if (booking.categorySlug !== c.slug) booking.reservation = null
   booking.categorySlug = c.slug
-  track('category_select', { category: c.slug, value: c.pricePerDay / 100 })
+  booking.preferredUnit = unit ? `${unit.brand} ${unit.model}${unit.year ? ` ${unit.year}` : ''}`.trim() : ''
+  track('category_select', { category: c.slug, value: c.pricePerDay / 100, unit: booking.preferredUnit || undefined })
   // Pausa corta para que se vea la selección antes de pasar de pantalla.
-  setTimeout(() => emit('picked'), 260)
+  setTimeout(() => emit('picked'), 220)
 }
 </script>
 
@@ -37,51 +56,28 @@ function pick(c: Category) {
     </div>
 
     <TransitionGroup v-else name="stagger" tag="div" class="cats__list" appear>
-      <button
+      <CategoryAccordion
         v-for="(c, i) in catalog.categories"
         :key="c.slug"
-        type="button"
-        class="card"
-        :class="{ 'card--on': booking.categorySlug === c.slug, 'card--off': c.availableUnits === 0 }"
-        :style="{ '--i': i }"
-        role="radio"
-        :aria-checked="booking.categorySlug === c.slug"
-        :disabled="c.availableUnits === 0"
-        @click="pick(c)"
-      >
-        <span class="card__media">
-          <img v-if="c.image" :src="c.image" :alt="tx(c.name)" loading="lazy" class="card__img" />
-          <i v-else class="fa-solid fa-car-side card__fallback"></i>
-          <span v-if="c.availableUnits === 0" class="card__flag chip chip--danger">{{ t('booking.category.soldOut') }}</span>
-          <span v-else-if="c.availableUnits === 1" class="card__flag chip chip--accent">
-            {{ t('booking.category.lastUnits') }}
-          </span>
-          <span class="card__check" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
-        </span>
-        <span class="card__body">
-          <span class="card__head">
-            <span class="card__name">{{ tx(c.name) }}</span>
-            <span class="card__price">
-              <small>{{ t('booking.category.from') }}</small>
-              <strong>{{ money(c.pricePerDay) }}</strong><small>{{ t('booking.category.perDay') }}</small>
-            </span>
-          </span>
-          <span class="card__tagline">{{ tx(c.tagline) }}</span>
-          <span class="card__specs">
-            <span><i class="fa-solid fa-user-group"></i>{{ t('booking.category.passengers', { n: c.passengers }) }}</span>
-            <span><i class="fa-solid fa-suitcase-rolling"></i>{{ t('booking.category.luggage', { n: c.luggage }) }}</span>
-            <span><i class="fa-solid fa-gears"></i>{{ t(`booking.category.${c.transmission}`) }}</span>
-          </span>
-        </span>
-      </button>
+        :category="c"
+        :index="i"
+        :open="open === c.slug"
+        :selected="booking.categorySlug === c.slug"
+        @toggle="toggle(c)"
+        @select="(unit) => pick(c, unit)"
+      />
     </TransitionGroup>
+
+    <p class="cats__hint"><i class="fa-solid fa-circle-info"></i>{{ t('booking.category.hint') }}</p>
   </div>
 </template>
 
 <style scoped lang="scss">
 .cats {
+  @include flex(column, stretch, flex-start, 0.9rem);
+
   &__list {
-    @include flex-cards(300px, 1rem);
+    @include flex(column, stretch, flex-start, 0.75rem);
   }
 
   &__ghost {
@@ -89,7 +85,7 @@ function pick(c: Category) {
     margin-bottom: 1rem;
 
     &-img {
-      height: 170px;
+      height: 96px;
       border-radius: $radius-md;
     }
 
@@ -113,141 +109,14 @@ function pick(c: Category) {
       color: $ink-muted;
     }
   }
-}
 
-.card {
-  position: relative;
-  @include flex(column, stretch, flex-start);
-  text-align: left;
-  background: $surface;
-  border: 1.5px solid $line;
-  border-radius: $radius-lg;
-  overflow: hidden;
-  box-shadow: $shadow-sm;
-  transition:
-    transform 0.35s $ease-spring,
-    box-shadow 0.3s $ease,
-    border-color 0.25s ease;
-
-  &:active {
-    transform: scale(0.98);
-  }
-
-  @media (hover: hover) {
-    &:hover {
-      transform: translateY(-3px);
-      box-shadow: $shadow-md;
-    }
-
-    &:hover .card__img {
-      transform: scale(1.04);
-    }
-  }
-
-  &--on {
-    border-color: $blue;
-    box-shadow:
-      0 0 0 3px rgba($blue, 0.16),
-      $shadow-md;
-  }
-
-  &--off {
-    opacity: 0.55;
-    cursor: not-allowed;
-  }
-
-  &__media {
-    position: relative;
-    height: 168px;
-    background: radial-gradient(120% 90% at 50% 100%, $sand, $paper 70%);
-    @include flex(row, center, center);
-    overflow: hidden;
-  }
-
-  &__img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.6s $ease;
-  }
-
-  &__fallback {
-    font-size: 3rem;
-    color: $line-strong;
-  }
-
-  &__flag {
-    position: absolute;
-    top: 0.75rem;
-    left: 0.75rem;
-  }
-
-  &__check {
-    position: absolute;
-    top: 0.75rem;
-    right: 0.75rem;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: $blue;
-    color: $surface;
-    @include flex(row, center, center);
-    transform: scale(0);
-    transition: transform 0.4s $ease-spring;
-  }
-
-  &--on &__check {
-    transform: scale(1);
-  }
-
-  &__body {
-    @include flex(column, stretch, flex-start, 0.35rem);
-    padding: 1rem 1.1rem 1.15rem;
-  }
-
-  &__head {
-    @include flex(row, baseline, space-between, 0.75rem);
-  }
-
-  &__name {
-    font-family: $font-display;
-    font-size: $text-xl;
-    font-weight: 800;
-    font-stretch: 110%;
-    color: $ink;
-  }
-
-  &__price {
-    white-space: nowrap;
-    color: $ink-soft;
-
-    small {
-      font-size: $text-xs;
-      font-weight: 600;
-    }
-
-    strong {
-      font-size: 1.2rem;
-      color: $ink;
-      margin-left: 0.25rem;
-    }
-  }
-
-  &__tagline {
-    font-size: $text-sm;
-    color: $ink-soft;
-  }
-
-  &__specs {
-    @include flex(row, center, flex-start, 0.4rem 1rem);
-    flex-wrap: wrap;
-    margin-top: 0.35rem;
+  &__hint {
+    @include flex(row, flex-start, flex-start, 0.5rem);
     font-size: $text-xs;
-    font-weight: 600;
     color: $ink-muted;
 
     i {
-      margin-right: 0.35rem;
+      margin-top: 0.15rem;
       color: $blue;
     }
   }

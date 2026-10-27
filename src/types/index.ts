@@ -85,7 +85,7 @@ export interface PublicConfig {
     depositMode: 'fixed' | 'percent' | 'none'
     depositValue: number
     guaranteeAmount: number
-    mileage: { limitedKmPerDay: number; extraKmPrice: number; unlimitedPricePerDay: number }
+    mileage: MileageRules
     locations: LocationOption[]
   }
   payphoneEnabled: boolean
@@ -96,6 +96,15 @@ export interface SeoFields {
   title: I18nText
   description: I18nText
   ogImage: string
+}
+
+/** Reglas de kilometraje. unlimitedPricePerDay 0 = el precio base ya incluye ilimitado. */
+export interface MileageRules {
+  limitedKmPerDay: number
+  extraKmPrice: number
+  unlimitedPricePerDay: number
+  /** Ahorro por día al elegir kilometraje limitado. */
+  limitedDiscountPerDay: number
 }
 
 export interface Category {
@@ -109,6 +118,10 @@ export interface Category {
   transmission: 'automatic' | 'manual'
   airConditioning: boolean
   pricePerDay: number
+  /** Garantía (centavos) que se gestiona al retirar. 0 = la general de la configuración. */
+  guarantee?: number
+  /** Kilometraje propio; null = la configuración general. */
+  mileage?: MileageRules | null
   image: string
   gallery: string[]
   exampleModels: string
@@ -295,6 +308,16 @@ export interface PartnerInput {
 // ─── Reserva (Ruta B) ───────────────────────────────────────────────────
 export type MileageOption = 'limited' | 'unlimited'
 
+export type BillingType = 'final' | 'invoice'
+
+/** Consumidor final (precio del paso 1) o factura con datos (+ IVA 15%). */
+export interface BillingInput {
+  type: BillingType
+  name: string
+  idNumber: string
+  address: string
+}
+
 export interface QuoteInput {
   categorySlug: string
   pickupAt: string
@@ -305,12 +328,15 @@ export interface QuoteInput {
   coverage: string
   extras: { code: string; quantity: number }[]
   promoCode?: string
+  billing?: { type: BillingType }
 }
 
 export interface PriceLine {
   key: string
   label: I18nText
   amount: number
+  /** true = se cotiza aparte al coordinar la entrega (amount 0). */
+  pending?: boolean
 }
 
 export interface Quote {
@@ -322,16 +348,19 @@ export interface Quote {
   deposit: number
   guaranteeAmount: number
   mileageInfo: { includedKm: number | null; extraKmPrice: number }
+  /** Conceptos por cotizar (texto en español). */
+  pendingItems?: string[]
   errors: string[]
 }
 
+/** Solo nombre, correo, celular y país son obligatorios; documento y licencia los completa el personal. */
 export interface DriverInput {
   name: string
-  documentType: 'cedula' | 'passport'
-  documentNumber: string
   email: string
   phone: string
   country: string
+  documentType?: 'cedula' | 'passport'
+  documentNumber?: string
   birthDate?: string
   licenseNumber?: string
   licenseExpiresAt?: string
@@ -357,6 +386,7 @@ export interface ReservationPricing {
   guaranteeAmount: number
   includedKm: number | null
   extraKmPrice: number
+  pendingItems?: string[]
 }
 
 export interface ReservationCreated {
@@ -380,6 +410,7 @@ export interface PublicReservation {
   mileage: MileageOption
   coverage: string
   extras: { code: string; quantity: number }[]
+  billing?: BillingInput
   pricing: ReservationPricing
   amountPaid: number
   balance: number

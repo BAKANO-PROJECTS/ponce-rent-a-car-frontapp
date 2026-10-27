@@ -1,7 +1,9 @@
 import type {
   Attribution,
+  BillingInput,
   Category,
   DriverInput,
+  MileageRules,
   FuelType,
   DurationBucket,
   I18nText,
@@ -108,7 +110,18 @@ export interface Customer {
 }
 
 export type CustomerPatch = Partial<
-  Pick<Customer, 'name' | 'email' | 'phone' | 'licenseNumber' | 'licenseExpiresAt' | 'licenseCountry' | 'notes'>
+  Pick<
+    Customer,
+    | 'name'
+    | 'email'
+    | 'phone'
+    | 'documentType'
+    | 'documentNumber'
+    | 'licenseNumber'
+    | 'licenseExpiresAt'
+    | 'licenseCountry'
+    | 'notes'
+  >
 >
 
 export interface CustomerDetail extends Customer {
@@ -202,6 +215,7 @@ export interface AdminReservation {
   mileage: 'limited' | 'unlimited'
   coverage: string
   extras: { code: string; quantity: number }[]
+  billing?: BillingInput
   pricing: {
     days: number
     lines: PriceLine[]
@@ -210,6 +224,7 @@ export interface AdminReservation {
     guaranteeAmount: number
     includedKm: number | null
     extraKmPrice: number
+    pendingItems?: string[]
   }
   amountPaid: number
   balance: number
@@ -359,7 +374,7 @@ export interface Settings {
     depositMode: 'fixed' | 'percent' | 'none'
     depositValue: number
     guaranteeAmount: number
-    mileage: { limitedKmPerDay: number; extraKmPrice: number; unlimitedPricePerDay: number }
+    mileage: MileageRules
     locations: LocationOption[]
   }
   integrations: { webhookUrl: string }

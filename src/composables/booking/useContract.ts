@@ -32,12 +32,9 @@ export function useContract(getCode: () => string, getToken: () => string) {
   const loading = ref(false)
   const loadError = ref('')
   const submitting = ref(false)
-  const form = reactive({ checked: false, name: '', documentNumber: '' })
-  const errors = reactive<{ name: string; documentNumber: string; checked: string }>({
-    name: '',
-    documentNumber: '',
-    checked: '',
-  })
+  // Una sola casilla: el cliente confirma sus datos y acepta las condiciones.
+  const form = reactive({ checked: false })
+  const errors = reactive<{ checked: string }>({ checked: '' })
 
   const signed = computed(() => contract.value?.status === 'signed')
   const pdfUrl = computed(() => (getCode() && getToken() ? contractService.pdfUrl(getCode(), getToken()) : ''))
@@ -56,10 +53,8 @@ export function useContract(getCode: () => string, getToken: () => string) {
   }
 
   function validate(): boolean {
-    errors.name = form.name.trim().length >= 3 ? '' : t('booking.contract.missingName')
-    errors.documentNumber = form.documentNumber.trim() ? '' : t('booking.contract.missingDoc')
     errors.checked = form.checked ? '' : t('booking.contract.errors.not_accepted')
-    return !errors.name && !errors.documentNumber && !errors.checked
+    return !errors.checked
   }
 
   /** Devuelve true si quedó aceptado. Los errores del API se muestran en el campo que corresponde. */
@@ -67,20 +62,14 @@ export function useContract(getCode: () => string, getToken: () => string) {
     if (!validate() || submitting.value) return false
     submitting.value = true
     try {
-      contract.value = await contractService.accept(getCode(), getToken(), {
-        name: form.name.trim(),
-        documentNumber: form.documentNumber.trim(),
-        accepted: true,
-      })
+      contract.value = await contractService.accept(getCode(), getToken(), { accepted: true })
       track('contract_accept', { reservation: getCode(), version: contract.value.version })
       toast.success(t('booking.contract.accepted'))
       return true
     } catch (e) {
       const err = e as ApiError
       const code = (err.data as { errorCode?: ContractErrorCode } | undefined)?.errorCode
-      if (code === 'name_mismatch') errors.name = t('booking.contract.errors.name_mismatch')
-      else if (code === 'document_mismatch') errors.documentNumber = t('booking.contract.errors.document_mismatch')
-      else if (code === 'not_accepted') errors.checked = t('booking.contract.errors.not_accepted')
+      if (code === 'not_accepted') errors.checked = t('booking.contract.errors.not_accepted')
       else toast.error(code ? t(`booking.contract.errors.${code}`) : err.message || t('common.errors.generic'))
       return false
     } finally {

@@ -28,12 +28,14 @@ export const direction = ref<'next' | 'prev'>('next')
 /** Paso más lejano al que se puede entrar con lo que ya hay: evita saltos por URL. */
 export const maxReachable = computed(() => {
   if (!booking.categorySlug) return 1
+  // La devolución (mismo lugar u otro) se elige a propósito: sin preselección.
   const datesOk =
     booking.pickupDate &&
     booking.pickupTime &&
     booking.returnDate &&
     booking.returnTime &&
     booking.pickupLocation &&
+    booking.sameReturn !== null &&
     effectiveReturnLocation.value &&
     localDays.value > 0
   if (!datesOk) return 2

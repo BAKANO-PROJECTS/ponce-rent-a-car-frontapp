@@ -14,6 +14,11 @@ const place = (code: string) =>
   tx(catalog.config?.booking.locations.find((l) => l.code === code)?.label) || t(`common.locations.${code}`)
 
 const docsOk = computed(() => props.res.documents.license && props.res.documents.identity)
+const billing = computed(() => {
+  const b = props.res.billing
+  return b?.type === 'invoice' ? t('booking.review.billingInvoice', { name: b.name, id: b.idNumber }) : t('booking.review.billingFinal')
+})
+const pendingItems = computed(() => props.res.pricing.pendingItems || [])
 const verifTone = computed(
   () => ({ verified: 'success', needs_info: 'warning', rejected: 'danger', pending: 'blue' })[props.res.verification] || 'blue',
 )
@@ -39,6 +44,14 @@ const verifTone = computed(
         <i class="fa-solid fa-location-dot"></i>
         <span>{{ place(res.pickupLocation) }}</span>
         <small v-if="res.returnLocation !== res.pickupLocation">→ {{ place(res.returnLocation) }}</small>
+      </li>
+      <li>
+        <i class="fa-solid fa-file-invoice"></i>
+        <span>{{ billing }}</span>
+      </li>
+      <li v-for="item in pendingItems" :key="item" class="facts__pending">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>{{ item }}</span>
       </li>
     </ul>
 
@@ -122,6 +135,11 @@ const verifTone = computed(
       color: $ink-muted;
       font-weight: 600;
     }
+  }
+
+  &__pending {
+    color: $ink-soft;
+    font-size: $text-xs;
   }
 
   &__money,

@@ -1,6 +1,7 @@
 import { watchEffect } from 'vue'
 import { site } from '@/config/site'
 import { useI18n } from '@/i18n'
+import { useCatalogStore } from '@/stores/catalog'
 
 interface SeoInput {
   title: string
@@ -41,7 +42,11 @@ export function useSeo(input: () => SeoInput) {
   watchEffect(() => {
     const seo = input()
     // Los títulos del API ya pueden traer la marca: no se repite.
-    const title = !seo.title ? site.name : seo.title.includes(site.shortName) ? seo.title : `${seo.title} | ${site.name}`
+    const title = !seo.title
+      ? site.name
+      : seo.title.includes(site.shortName)
+        ? seo.title
+        : `${seo.title} | ${site.name}`
     document.title = title
     const desc = seo.description || ''
     setMeta('name', 'description', desc)
@@ -69,16 +74,48 @@ export function useSeo(input: () => SeoInput) {
   })
 }
 
-/** Schema base del negocio (AutoRental) para home y landings. */
+/**
+ * Schema del negocio (AutoRental) para home y landings. Toma teléfono, correo,
+ * dirección y ficha de Google del panel cuando ya cargaron; si no, los de la marca.
+ */
 export function businessSchema(): Record<string, unknown> {
+  const b = useCatalogStore().config?.business
+  const social = [b?.instagram, b?.facebook, b?.tiktok].filter(Boolean) as string[]
   return {
     '@context': 'https://schema.org',
     '@type': 'AutoRental',
+    '@id': `${site.url}/#autorental`,
     name: site.name,
     url: site.url,
-    telephone: site.phone,
-    areaServed: 'Guayaquil, Ecuador',
-    address: { '@type': 'PostalAddress', addressLocality: 'Guayaquil', addressCountry: 'EC' },
-    sameAs: Object.values(site.social),
+    logo: `${site.url}/icons/icon-512.png`,
+    image: `${site.url}/og.jpg`,
+    telephone: b?.phone || site.phone,
+    email: b?.email || site.email,
+    priceRange: '$$',
+    currenciesAccepted: 'USD',
+    paymentAccepted: 'Credit Card, Debit Card, Cash, Bank Transfer',
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: b?.address && b.address !== 'Guayaquil, Ecuador' ? b.address : undefined,
+      addressLocality: site.city,
+      addressRegion: 'Guayas',
+      addressCountry: 'EC',
+    },
+    areaServed: [
+      { '@type': 'City', name: 'Guayaquil' },
+      { '@type': 'City', name: 'Samborondón' },
+      { '@type': 'City', name: 'Durán' },
+      { '@type': 'City', name: 'Daule' },
+    ],
+    openingHoursSpecification: [
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+        opens: '08:00',
+        closes: '18:00',
+      },
+    ],
+    sameAs: social.length ? social : Object.values(site.social),
+    hasMap: b?.mapsUrl || undefined,
   }
 }

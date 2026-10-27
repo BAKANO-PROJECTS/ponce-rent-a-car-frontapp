@@ -20,7 +20,7 @@ const rows = computed(() =>
     pickupAt.value && { icon: 'fa-solid fa-arrow-right-from-bracket', text: formatDateTime(pickupAt.value) },
     returnAt.value && { icon: 'fa-solid fa-arrow-right-to-bracket', text: formatDateTime(returnAt.value) },
     booking.pickupLocation && { icon: 'fa-solid fa-location-dot', text: locationLabel(booking.pickupLocation) },
-    !booking.sameReturn &&
+    booking.sameReturn === false &&
       effectiveReturnLocation.value && { icon: 'fa-solid fa-flag-checkered', text: locationLabel(effectiveReturnLocation.value) },
   ].filter(Boolean) as { icon: string; text: string }[],
 )
@@ -34,7 +34,7 @@ const hasTotal = computed(() => props.pricing.total > 0 && props.pricing.state !
       <div>
         <p class="summary__eyebrow">{{ booking.reservation?.code || t('booking.review.vehicle') }}</p>
         <h2 class="summary__name">{{ tx(category.name) }}</h2>
-        <p class="summary__models">{{ category.exampleModels }}</p>
+        <p class="summary__models">{{ booking.preferredUnit || category.exampleModels }}</p>
       </div>
     </div>
     <p v-else class="summary__placeholder">
@@ -55,7 +55,8 @@ const hasTotal = computed(() => props.pricing.total > 0 && props.pricing.state !
       :guarantee="pricing.guarantee"
       :loading="pricing.state === 'loading'"
     />
-    <div v-else-if="pricing.state === 'loading'" class="summary__skeleton">
+    <p v-for="item in pricing.pendingItems" :key="item" class="summary__pending"><i class="fa-solid fa-circle-info"></i>{{ item }}</p>
+    <div v-if="!hasTotal && pricing.state === 'loading'" class="summary__skeleton">
       <span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span>
     </div>
   </div>
@@ -124,6 +125,17 @@ const hasTotal = computed(() => props.pricing.total > 0 && props.pricing.state !
       width: 18px;
       color: $blue;
       text-align: center;
+    }
+  }
+
+  &__pending {
+    @include flex(row, flex-start, flex-start, 0.45rem);
+    font-size: $text-xs;
+    color: $ink-soft;
+
+    i {
+      margin-top: 0.15rem;
+      color: $blue;
     }
   }
 

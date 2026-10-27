@@ -5,6 +5,7 @@ import home from './messages/home'
 import routeA from './messages/routeA'
 import booking from './messages/booking'
 import content from './messages/content'
+import legal from './messages/legal'
 
 export type Locale = 'es' | 'en'
 type Dict = { [key: string]: string | Dict }
@@ -13,8 +14,8 @@ const STORAGE_KEY = 'ponce_lang'
 
 // Cada namespace exporta { es, en }. Se accede con t('home.hero.title').
 const messages: Record<Locale, Dict> = {
-  es: { common: common.es, home: home.es, routeA: routeA.es, booking: booking.es, content: content.es },
-  en: { common: common.en, home: home.en, routeA: routeA.en, booking: booking.en, content: content.en },
+  es: { common: common.es, home: home.es, routeA: routeA.es, booking: booking.es, content: content.es, legal: legal.es },
+  en: { common: common.en, home: home.en, routeA: routeA.en, booking: booking.en, content: content.en, legal: legal.en },
 }
 
 function readStored(): Locale | null {

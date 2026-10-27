@@ -16,7 +16,8 @@ export interface ContractView {
   version: number | null
   title: string
   text: string
-  hash: string | null
+  /** Solo en el panel: el cliente no ve códigos técnicos. */
+  hash?: string | null
   language: 'es' | 'en'
   signedAt: string | null
   acceptance: ContractAcceptance | null
@@ -26,10 +27,11 @@ export interface ContractView {
   renderedText?: string
 }
 
+/** Una sola casilla: el cliente confirma sus datos y acepta las condiciones. */
 export interface ContractAcceptInput {
-  name: string
-  documentNumber: string
   accepted: true
+  name?: string
+  documentNumber?: string
 }
 
 export interface ContractTemplate {

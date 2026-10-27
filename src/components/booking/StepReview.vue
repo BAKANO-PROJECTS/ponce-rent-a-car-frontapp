@@ -4,10 +4,14 @@ import { useI18n } from '@/i18n'
 import { formatDateTime, money } from '@/utils/format'
 import { useCatalogStore } from '@/stores/catalog'
 import { booking, effectiveReturnLocation, pickupAt, returnAt } from '@/composables/booking/useBookingState'
-import { formatYmd, maskLicense } from '@/composables/booking/useDriverForm'
 import PriceBreakdown from './PriceBreakdown.vue'
+import ReviewHolderCard from './ReviewHolderCard.vue'
 
-/** Paso 8: todo lo elegido en una sola vista, con el total que se va a cobrar. */
+/**
+ * Paso 8: todo lo elegido en una sola vista. Los datos del titular vienen
+ * precargados con "Editar": si hubo un error se vuelve al paso 6 sin perder nada.
+ */
+const emit = defineEmits<{ goto: [step: number] }>()
 const { t, tx } = useI18n()
 const catalog = useCatalogStore()
 
@@ -37,7 +41,7 @@ const rows = computed(() => {
       value: [place(booking.pickupLocation), booking.pickupAddress].filter(Boolean).join(' · '),
     },
   ]
-  if (!booking.sameReturn)
+  if (booking.sameReturn === false)
     out.push({ icon: 'fa-solid fa-flag-checkered', label: t('booking.review.returnPlace'), value: place(effectiveReturnLocation.value) })
   out.push(
     {
@@ -48,15 +52,14 @@ const rows = computed(() => {
     { icon: 'fa-solid fa-shield-halved', label: t('booking.review.coverage'), value: tx(coverage.value?.name) || booking.coverage },
     { icon: 'fa-solid fa-puzzle-piece', label: t('booking.review.extras'), value: extras.value.join(', ') || t('booking.review.noExtras') },
   )
-  const d = booking.driver
-  if (d.licenseNumber)
-    out.push({
-      icon: 'fa-solid fa-id-card',
-      label: t('booking.review.license'),
-      value: t('booking.review.licenseValue', { number: maskLicense(d.licenseNumber), date: formatYmd(d.licenseExpiresAt) }),
-    })
   return out
 })
+
+const depositPct = computed(() => {
+  const b = catalog.config?.booking
+  return b?.depositMode === 'percent' ? b.depositValue : 0
+})
+const pendingItems = computed(() => res.value?.pricing.pendingItems || [])
 </script>
 
 <template>
@@ -66,9 +69,11 @@ const rows = computed(() => {
       <div>
         <p class="review__code">{{ t('booking.review.code') }} {{ res.code }}</p>
         <h2 class="review__name">{{ tx(category?.name) }}</h2>
-        <p class="review__models">{{ category?.exampleModels }}</p>
+        <p class="review__models">{{ booking.preferredUnit || category?.exampleModels }}</p>
       </div>
     </div>
+
+    <ReviewHolderCard @edit="emit('goto', 6)" />
 
     <dl class="review__rows">
       <div v-for="row in rows" :key="row.label" class="review__row">
@@ -79,6 +84,11 @@ const rows = computed(() => {
 
     <div class="review__price">
       <PriceBreakdown :lines="res.pricing.lines" :total="res.pricing.total" :deposit="res.pricing.deposit" />
+      <p v-if="res.pricing.deposit" class="review__deposit">
+        <i class="fa-solid fa-lock"></i>
+        {{ depositPct ? t('booking.review.depositPct', { pct: depositPct, amount: money(res.pricing.deposit, true) }) : t('booking.review.depositFixed', { amount: money(res.pricing.deposit, true) }) }}
+      </p>
+      <p v-for="item in pendingItems" :key="item" class="review__pending"><i class="fa-solid fa-circle-info"></i>{{ item }}</p>
     </div>
 
     <aside class="review__notice review__notice--guarantee">
@@ -175,10 +185,23 @@ const rows = computed(() => {
   }
 
   &__price {
+    @include flex(column, stretch, flex-start, 0.6rem);
     background: $surface;
     border: 1px solid $line;
     border-radius: $radius-md;
     padding: 1.1rem 1rem;
+  }
+
+  &__deposit,
+  &__pending {
+    @include flex(row, flex-start, flex-start, 0.5rem);
+    font-size: $text-xs;
+    color: $ink-soft;
+
+    i {
+      margin-top: 0.15rem;
+      color: $blue;
+    }
   }
 
   &__notice {

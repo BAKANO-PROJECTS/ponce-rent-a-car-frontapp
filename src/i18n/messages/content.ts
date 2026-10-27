@@ -86,7 +86,8 @@ const es = {
       availableOne: '1 disponible',
       none: 'Sin disponibilidad para esas fechas',
       error: 'No pudimos consultar la disponibilidad. Inténtalo otra vez o escríbenos.',
-      window: 'Reservas en línea con retiro hasta {n} días desde hoy. Para más adelante te ayuda un asesor.',
+      window:
+        'Reservas en línea con retiro hasta {n} días desde hoy. Para más adelante te ayuda un asesor.',
       returnBefore: 'La devolución debe ser después del retiro.',
     },
     emptyTitle: 'Estamos actualizando la flota',
@@ -382,9 +383,29 @@ const es = {
     },
   },
   partner: {
-    eyebrow: 'Socio sobre Ruedas',
+    eyebrow: 'Socio propietario',
     heroAlt: 'Apretón de manos entre dos personas en una oficina',
     heroCta: 'Postular mi vehículo',
+    reqEyebrow: 'Requisitos',
+    reqTitle: 'Qué pedimos para sumar tu auto',
+    reqs: {
+      year: {
+        title: 'Autos del 2020 en adelante',
+        text: 'Modelos recientes, en buen estado y con papeles al día.',
+      },
+      inspection: {
+        title: 'Inspección mecánica',
+        text: 'Revisamos el vehículo y sus documentos antes de incorporarlo.',
+      },
+      gps: {
+        title: 'Rastreo satelital GPS',
+        text: 'Integración a nuestro sistema de rastreo para cuidar tu inversión.',
+      },
+      insurance: {
+        title: 'Seguro comercial',
+        text: 'Póliza con cobertura para alquiler, gestionada contigo.',
+      },
+    },
     whyEyebrow: 'Para propietarios',
     whyTitle: 'Tu vehículo puede generar ingresos',
     whyLead:
@@ -458,11 +479,12 @@ const es = {
     successTitle: '¡Gracias por postular!',
     successText: 'Revisaremos tu solicitud personalmente y te escribiremos por WhatsApp.',
     seo: {
-      title: 'Socio sobre Ruedas: renta tu vehículo con nosotros',
+      title: 'Socio propietario: rentabiliza tu vehículo',
       description:
-        'Genera ingresos con tu vehículo en Guayaquil. Nosotros gestionamos clientes, contratos y entregas.',
-      h1: 'Socio sobre Ruedas',
-      intro: 'Pon tu vehículo a trabajar. Nosotros nos encargamos de todo lo demás.',
+        'Pon a trabajar tu auto con el respaldo de Ponce’s Rent a Car en Guayaquil. Nosotros gestionamos clientes, contratos, entregas y seguimiento.',
+      h1: 'Rentabiliza tu vehículo',
+      intro:
+        'Pon tu auto a trabajar con el respaldo de Ponce’s. Nosotros nos encargamos de todo lo demás.',
     },
   },
   renaissance: {
@@ -556,6 +578,115 @@ const es = {
         'Contacta a Ponce’s Rent a Car en Guayaquil por teléfono, WhatsApp o formulario. Respuesta rápida.',
       h1: 'Hablemos',
       intro: 'Llámanos, escríbenos por WhatsApp o déjanos un mensaje. Te respondemos rápido.',
+    },
+  },
+  affiliate: {
+    eyebrow: 'Socio sobre Ruedas',
+    heroAlt: 'Agente de viajes atendiendo a una pareja',
+    heroCta: 'Quiero ser afiliado',
+    heroWa: 'Hablar con el equipo',
+    whoEyebrow: 'Programa de afiliados',
+    whoTitle: 'Recomiendas, nosotros entregamos, tú ganas',
+    whoLead:
+      'Para agentes de viaje, hoteles, conserjes, anfitriones de alojamiento y profesionales que reciben visitantes en Guayaquil y necesitan ofrecerles un auto confiable.',
+    benefits: {
+      commission: {
+        title: 'Comisión directa',
+        text: 'Ganas una comisión por cada cliente que reserve con tu código de referido, pagada al cerrar el alquiler.',
+      },
+      corporate: {
+        title: 'Beneficios corporativos',
+        text: 'Si prefieres, cambia la comisión por tarifas preferenciales para tu empresa o tus huéspedes.',
+      },
+      zero: {
+        title: 'Cero operación',
+        text: 'Tú solo recomiendas. Nosotros cotizamos, entregamos en aeropuerto u hotel y damos soporte 24/7.',
+      },
+      track: {
+        title: 'Seguimiento claro',
+        text: 'Cada reserva queda registrada con tu código: sabes qué recomendaste y qué ganaste.',
+      },
+    },
+    stepsEyebrow: 'Cómo funciona',
+    stepsTitle: 'Empezar toma un día',
+    steps: {
+      apply: { title: 'Postula', text: 'Déjanos tus datos y el tipo de negocio que tienes.' },
+      code: {
+        title: 'Recibe tu código',
+        text: 'Te damos un código de referido y material para compartir.',
+      },
+      refer: {
+        title: 'Recomienda',
+        text: 'Tu cliente reserva en línea o por WhatsApp con tu código.',
+      },
+      earn: { title: 'Cobra', text: 'Liquidamos tu comisión al cierre de cada alquiler.' },
+    },
+    formEyebrow: 'Postulación',
+    formTitle: 'Súmate al programa',
+    formLead: 'Cuéntanos quién eres y cómo recibes a tus clientes. Te respondemos por WhatsApp.',
+    whatsapp: 'WhatsApp',
+    city: 'Ciudad',
+    kind: 'Tipo de aliado',
+    kinds: {
+      travel_agent: 'Agente o agencia de viajes',
+      hotel: 'Hotel u hospedaje',
+      concierge: 'Conserje o anfitrión',
+      corporate: 'Empresa que recibe visitantes',
+      professional: 'Profesional independiente',
+      other: 'Otro',
+    },
+    comments: '¿Cómo llegan tus clientes a Guayaquil?',
+    commentsPh:
+      'Por ejemplo: turistas por el aeropuerto, ejecutivos de visita, huéspedes del hotel…',
+    submit: 'Enviar postulación',
+    successTitle: '¡Bienvenido a bordo!',
+    successText: 'Revisamos tu postulación y te escribimos por WhatsApp con tu código de referido.',
+    seo: {
+      title: 'Socio sobre Ruedas: programa de afiliados',
+      description:
+        'Recomienda Ponce’s Rent a Car a tus clientes en Guayaquil y gana comisiones o beneficios corporativos por cada reserva con tu código.',
+      h1: 'Socio sobre Ruedas',
+      intro:
+        'Gana comisiones o beneficios corporativos por cada cliente que reserve con tu código de referido.',
+    },
+  },
+  careers: {
+    eyebrow: 'Trabaja con nosotros',
+    heroCta: 'Postular por WhatsApp',
+    heroMail: 'Enviar hoja de vida',
+    whyEyebrow: 'Equipo',
+    whyTitle: 'Buscamos gente que cuide cada entrega',
+    whyLead:
+      'Somos una empresa ecuatoriana en crecimiento. Trabajamos con autos, con personas y con horarios de aeropuerto: puntualidad, trato cercano y ganas de hacerlo bien.',
+    roles: {
+      delivery: {
+        title: 'Entrega y recepción de vehículos',
+        text: 'Entregas en aeropuerto, terminal y domicilio; inspección digital compartida con el cliente.',
+      },
+      support: {
+        title: 'Atención al cliente bilingüe',
+        text: 'WhatsApp, teléfono y seguimiento de reservas en español e inglés.',
+      },
+      ops: {
+        title: 'Operaciones y flota',
+        text: 'Mantenimiento, documentos y control de la flota con nuestro panel.',
+      },
+      sales: {
+        title: 'Ventas y alianzas',
+        text: 'Empresas, hoteles y agencias que necesitan movilidad confiable.',
+      },
+    },
+    howTitle: 'Cómo postular',
+    howText:
+      'Escríbenos por WhatsApp con el cargo que te interesa o envía tu hoja de vida al correo. Respondemos a todas las postulaciones.',
+    waMessage: 'Hola, quiero postular para trabajar en Ponce’s Rent a Car.',
+    mailSubject: 'Postulación: Ponce’s Rent a Car',
+    seo: {
+      title: 'Trabaja con nosotros',
+      description:
+        'Únete al equipo de Ponce’s Rent a Car en Guayaquil: entregas, atención bilingüe, operaciones y ventas.',
+      h1: 'Trabaja con nosotros',
+      intro: 'Si te gustan los autos y tratar bien a la gente, queremos conocerte.',
     },
   },
   landing: {
@@ -771,7 +902,8 @@ const en: typeof es = {
       availableOne: '1 available',
       none: 'No availability for those dates',
       error: "We couldn't check availability. Try again or message us.",
-      window: 'Online bookings with pick-up up to {n} days from today. For later dates an agent can help.',
+      window:
+        'Online bookings with pick-up up to {n} days from today. For later dates an agent can help.',
       returnBefore: 'Return must be after pick-up.',
     },
     emptyTitle: "We're updating the fleet",
@@ -1058,9 +1190,29 @@ const en: typeof es = {
     },
   },
   partner: {
-    eyebrow: 'Partner on Wheels',
+    eyebrow: 'Owner partner',
     heroAlt: 'Two people shaking hands in an office',
     heroCta: 'Apply with my vehicle',
+    reqEyebrow: 'Requirements',
+    reqTitle: 'What we ask to add your car',
+    reqs: {
+      year: {
+        title: '2020 models or newer',
+        text: 'Recent models in good condition with paperwork up to date.',
+      },
+      inspection: {
+        title: 'Mechanical inspection',
+        text: 'We check the vehicle and its documents before adding it.',
+      },
+      gps: {
+        title: 'GPS satellite tracking',
+        text: 'Integration with our tracking system to protect your investment.',
+      },
+      insurance: {
+        title: 'Commercial insurance',
+        text: 'A policy with rental coverage, arranged with you.',
+      },
+    },
     whyEyebrow: 'For owners',
     whyTitle: 'Your vehicle can earn income',
     whyLead: 'Add it to our fleet and we take care of customers, handovers and follow-up.',
@@ -1127,11 +1279,11 @@ const en: typeof es = {
     successTitle: 'Thanks for applying!',
     successText: "We'll review your request personally and message you on WhatsApp.",
     seo: {
-      title: 'Partner on Wheels: rent out your vehicle with us',
+      title: 'Owner partner: make your vehicle earn',
       description:
-        'Earn income with your vehicle in Guayaquil. We manage customers, contracts and handovers.',
-      h1: 'Partner on Wheels',
-      intro: 'Put your vehicle to work. We take care of everything else.',
+        'Put your car to work backed by Ponce’s Rent a Car in Guayaquil. We manage customers, contracts, handovers and follow-up.',
+      h1: 'Make your vehicle earn',
+      intro: 'Put your car to work backed by Ponce’s. We take care of everything else.',
     },
   },
   renaissance: {
@@ -1222,6 +1374,108 @@ const en: typeof es = {
         'Contact Ponce’s Rent a Car in Guayaquil by phone, WhatsApp or form. Fast replies.',
       h1: "Let's talk",
       intro: 'Call us, message us on WhatsApp or leave a message. We reply fast.',
+    },
+  },
+  affiliate: {
+    eyebrow: 'Partner on Wheels',
+    heroAlt: 'Travel agent helping a couple',
+    heroCta: 'I want to join',
+    heroWa: 'Talk to the team',
+    whoEyebrow: 'Referral program',
+    whoTitle: 'You refer, we deliver, you earn',
+    whoLead:
+      'For travel agents, hotels, concierges, hosts and professionals who welcome visitors to Guayaquil and need to offer them a reliable car.',
+    benefits: {
+      commission: {
+        title: 'Direct commission',
+        text: 'Earn a commission for every customer who books with your referral code, paid when the rental closes.',
+      },
+      corporate: {
+        title: 'Corporate perks',
+        text: 'If you prefer, swap the commission for preferred rates for your company or your guests.',
+      },
+      zero: {
+        title: 'Zero operations',
+        text: 'You only refer. We quote, deliver at the airport or hotel and provide 24/7 support.',
+      },
+      track: {
+        title: 'Clear tracking',
+        text: 'Every booking is logged with your code: you know what you referred and what you earned.',
+      },
+    },
+    stepsEyebrow: 'How it works',
+    stepsTitle: 'Getting started takes a day',
+    steps: {
+      apply: { title: 'Apply', text: 'Leave your details and the kind of business you run.' },
+      code: { title: 'Get your code', text: 'We give you a referral code and material to share.' },
+      refer: { title: 'Refer', text: 'Your customer books online or on WhatsApp with your code.' },
+      earn: { title: 'Get paid', text: 'We settle your commission when each rental closes.' },
+    },
+    formEyebrow: 'Application',
+    formTitle: 'Join the program',
+    formLead: 'Tell us who you are and how you welcome your customers. We reply on WhatsApp.',
+    whatsapp: 'WhatsApp',
+    city: 'City',
+    kind: 'Type of partner',
+    kinds: {
+      travel_agent: 'Travel agent or agency',
+      hotel: 'Hotel or lodging',
+      concierge: 'Concierge or host',
+      corporate: 'Company that receives visitors',
+      professional: 'Independent professional',
+      other: 'Other',
+    },
+    comments: 'How do your customers arrive in Guayaquil?',
+    commentsPh: 'For example: tourists through the airport, visiting executives, hotel guests…',
+    submit: 'Send application',
+    successTitle: 'Welcome aboard!',
+    successText: 'We review your application and message you on WhatsApp with your referral code.',
+    seo: {
+      title: 'Partner on Wheels: referral program',
+      description:
+        'Refer Ponce’s Rent a Car to your customers in Guayaquil and earn commissions or corporate perks for every booking with your code.',
+      h1: 'Partner on Wheels',
+      intro:
+        'Earn commissions or corporate perks for every customer who books with your referral code.',
+    },
+  },
+  careers: {
+    eyebrow: 'Work with us',
+    heroCta: 'Apply on WhatsApp',
+    heroMail: 'Send your résumé',
+    whyEyebrow: 'Team',
+    whyTitle: 'We look for people who care about every handover',
+    whyLead:
+      'We are a growing Ecuadorian company. We work with cars, with people and with airport schedules: punctuality, a personal touch and the will to do it right.',
+    roles: {
+      delivery: {
+        title: 'Vehicle handover and return',
+        text: 'Airport, bus terminal and home deliveries; digital inspection shared with the customer.',
+      },
+      support: {
+        title: 'Bilingual customer support',
+        text: 'WhatsApp, phone and booking follow-up in Spanish and English.',
+      },
+      ops: {
+        title: 'Operations and fleet',
+        text: 'Maintenance, documents and fleet control with our panel.',
+      },
+      sales: {
+        title: 'Sales and partnerships',
+        text: 'Companies, hotels and agencies that need reliable mobility.',
+      },
+    },
+    howTitle: 'How to apply',
+    howText:
+      'Message us on WhatsApp with the role you are interested in or email your résumé. We reply to every application.',
+    waMessage: "Hi, I'd like to apply to work at Ponce's Rent a Car.",
+    mailSubject: 'Application: Ponce’s Rent a Car',
+    seo: {
+      title: 'Work with us',
+      description:
+        'Join the Ponce’s Rent a Car team in Guayaquil: deliveries, bilingual support, operations and sales.',
+      h1: 'Work with us',
+      intro: 'If you like cars and treating people well, we want to meet you.',
     },
   },
   landing: {

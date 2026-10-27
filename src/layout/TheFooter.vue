@@ -1,24 +1,42 @@
 <script setup lang="ts">
 import { useI18n } from '@/i18n'
-import { phoneLink, site, whatsappLink } from '@/config/site'
-import { track } from '@/composables/useAnalytics'
+import { site } from '@/config/site'
+import { useConsent } from '@/composables/useConsent'
 import BrandLogo from '@/components/brand/BrandLogo.vue'
 import LangSwitch from './LangSwitch.vue'
-import { linkByKey } from './navLinks'
+import FooterGroup from './FooterGroup.vue'
+import FooterContact from './FooterContact.vue'
+import { footerGroups, linkByKey } from './navLinks'
 
+/**
+ * Pie: marca y contacto siempre a la vista; servicios, comunidad, alianzas y
+ * legal en columnas (escritorio) o acordeones cerrados (móvil). Ningún enlace
+ * se repite entre grupos salvo Socio sobre Ruedas, que es a la vez comunidad y alianza.
+ */
 const { t } = useI18n()
+const { openPanel } = useConsent()
 const year = new Date().getFullYear()
 
-const columns = [
-  { title: 'common.footer.explore', links: ['vehicles', 'airport', 'promotions', 'hotels', 'guides'].map(linkByKey) },
-  { title: 'common.footer.company', links: ['business', 'renaissance', 'partner', 'faq', 'contact'].map(linkByKey) },
+const groups = [
+  { id: 'services', title: 'common.footer.services', links: footerGroups.services.map(linkByKey) },
+  {
+    id: 'community',
+    title: 'common.footer.community',
+    links: footerGroups.community.map(linkByKey),
+  },
 ]
-
-const socials = [
-  { key: 'instagram', icon: 'fa-brands fa-instagram', url: site.social.instagram, label: 'Instagram' },
-  { key: 'facebook', icon: 'fa-brands fa-facebook-f', url: site.social.facebook, label: 'Facebook' },
-  { key: 'tiktok', icon: 'fa-brands fa-tiktok', url: site.social.tiktok, label: 'TikTok' },
+const alliances = footerGroups.alliances.map((key) => ({
+  ...linkByKey(key),
+  text: `common.footer.${key}Text`,
+}))
+const legal = footerGroups.legal.map(linkByKey)
+const cards = [
+  { icon: 'fa-brands fa-cc-visa', label: 'Visa' },
+  { icon: 'fa-brands fa-cc-mastercard', label: 'Mastercard' },
+  { icon: 'fa-brands fa-cc-amex', label: 'American Express' },
 ]
+const navLabel = (key: string) =>
+  key === 'airport' ? t('common.nav.airportTerminal') : t(`common.nav.${key}`)
 </script>
 
 <template>
@@ -26,69 +44,67 @@ const socials = [
     <div class="footer__inner">
       <div class="footer__brand">
         <RouterLink to="/" class="footer__logo" :aria-label="site.name">
-          <BrandLogo variant="light" slogan />
+          <BrandLogo variant="light" />
         </RouterLink>
         <p class="footer__tagline">{{ t('common.footer.tagline') }}</p>
-        <div class="footer__lang">
-          <span>{{ t('common.lang.label') }}</span>
-          <LangSwitch />
-        </div>
+        <p class="footer__seal">
+          <i class="fa-solid fa-certificate"></i>{{ t('common.footer.seal') }}
+        </p>
       </div>
 
-      <nav v-for="col in columns" :key="col.title" class="footer__col" :aria-label="t(col.title)">
-        <h2 class="footer__title">{{ t(col.title) }}</h2>
-        <RouterLink v-for="link in col.links" :key="link.key" :to="link.to" class="footer__link">
+      <FooterGroup v-for="g in groups" :id="g.id" :key="g.id" :title="t(g.title)">
+        <RouterLink v-for="link in g.links" :key="link.key" :to="link.to" class="footer__link">
+          {{ navLabel(link.key) }}
+        </RouterLink>
+      </FooterGroup>
+
+      <span id="alianzas" class="footer__anchor" aria-hidden="true"></span>
+      <FooterGroup id="alliances" :title="t('common.footer.alliances')" hash="#alianzas">
+        <RouterLink
+          v-for="link in alliances"
+          :key="link.key"
+          :to="link.to"
+          class="footer__link footer__link--two"
+        >
+          <span>
+            {{ t(`common.nav.${link.key}`) }}
+            <small>{{ t(link.text) }}</small>
+          </span>
+        </RouterLink>
+      </FooterGroup>
+
+      <FooterGroup id="legal" :title="t('common.footer.legal')">
+        <RouterLink v-for="link in legal" :key="link.key" :to="link.to" class="footer__link">
           {{ t(`common.nav.${link.key}`) }}
         </RouterLink>
-      </nav>
+        <button type="button" class="footer__link footer__cookies" @click="openPanel">
+          <i class="fa-solid fa-cookie-bite"></i>{{ t('common.footer.cookiePrefs') }}
+        </button>
+        <p class="footer__secure">
+          <span class="footer__cards" aria-hidden="true">
+            <i v-for="c in cards" :key="c.label" :class="c.icon" :title="c.label"></i>
+          </span>
+          <span><i class="fa-solid fa-lock"></i>{{ t('common.footer.securePay') }}</span>
+        </p>
+      </FooterGroup>
 
-      <div class="footer__col">
-        <h2 class="footer__title">{{ t('common.footer.contact') }}</h2>
-        <a :href="phoneLink" class="footer__link footer__link--icon" @click="track('call_click', { from: 'footer' })">
-          <i class="fa-solid fa-phone"></i>{{ site.phoneDisplay }}
-        </a>
-        <a
-          :href="whatsappLink()"
-          target="_blank"
-          rel="noopener"
-          class="footer__link footer__link--icon"
-          @click="track('whatsapp_open', { from: 'footer' })"
-        >
-          <i class="fa-brands fa-whatsapp"></i>WhatsApp
-        </a>
-        <p class="footer__city"><i class="fa-solid fa-location-dot"></i>{{ site.city }}, Ecuador</p>
-        <div class="footer__social" :aria-label="t('home.layout.followUs')">
-          <a
-            v-for="s in socials"
-            :key="s.key"
-            :href="s.url"
-            target="_blank"
-            rel="noopener"
-            class="footer__social-link"
-            :aria-label="s.label"
-          >
-            <i :class="s.icon"></i>
-          </a>
-        </div>
-      </div>
+      <FooterContact />
     </div>
 
     <div class="footer__bottom">
-      <p>© {{ year }} {{ site.name }}. {{ t('common.footer.legal') }}</p>
-      <!-- La foto del inicio es CC BY-SA 4.0: la licencia exige citar autoría. -->
-      <p class="footer__photo">
-        {{ t('common.footer.photo') }}
-        <a
-          href="https://commons.wikimedia.org/wiki/File:Vista_cerro_santa_ana.jpg"
-          target="_blank"
-          rel="noopener"
-        >Paulakindsvater</a>
-        · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>
-      </p>
       <p>
-        {{ t('common.footer.madeBy') }}
-        <a href="https://bakano.ec" target="_blank" rel="noopener" class="footer__bakano">Bakano</a>
+        © {{ year }} {{ site.name }}. {{ t('common.footer.rights') }}
+        {{ t('common.footer.madeIn') }}
       </p>
+      <div class="footer__meta">
+        <LangSwitch />
+        <p class="footer__by">
+          {{ t('common.footer.madeBy') }}
+          <a href="https://bakano.ec" target="_blank" rel="noopener" class="footer__bakano"
+            >Bakano</a
+          >
+        </p>
+      </div>
     </div>
   </footer>
 </template>
@@ -96,9 +112,7 @@ const socials = [
 <style scoped lang="scss">
 .footer {
   position: relative;
-  background:
-    radial-gradient(80% 60% at 100% 0%, rgba($blue, 0.18), transparent 70%),
-    $navy;
+  background: radial-gradient(80% 60% at 100% 0%, rgba($blue, 0.18), transparent 70%), $navy;
   color: $on-dark;
   padding: $space-xl 0 calc(1.5rem + var(--tabbar-h));
   overflow: hidden;
@@ -114,122 +128,109 @@ const socials = [
 
   &__inner {
     @include container(1280px);
-    @include flex(row, flex-start, space-between, 2.5rem 2rem);
-    flex-wrap: wrap;
+    @include flex(column, stretch, flex-start, 0);
+
+    @include from('md') {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 2.5rem 2rem;
+    }
   }
 
   &__brand {
-    flex: 1 1 100%;
-    @include flex(column, flex-start, flex-start, 1.1rem);
+    @include flex(column, flex-start, flex-start, 0.6rem);
+    padding-bottom: 1.5rem;
+
+    @include from('md') {
+      flex: 1 1 100%;
+      padding-bottom: 0;
+    }
 
     @include from('lg') {
-      flex: 1.4 1 0;
-      max-width: 340px;
+      flex: 1.1 1 0;
+      max-width: 260px;
     }
   }
 
   &__logo {
-    height: 64px;
+    height: 44px;
     @include focus-ring($accent);
   }
 
   &__tagline {
-    color: $on-dark-soft;
-    font-size: $text-sm;
-    max-width: 34ch;
-  }
-
-  &__lang {
-    @include flex(row, center, flex-start, 0.8rem);
-    font-size: $text-xs;
-    color: $on-dark-soft;
-  }
-
-  &__col {
-    flex: 1 1 140px;
-    @include flex(column, flex-start, flex-start, 0.15rem);
-
-    @include from('lg') {
-      flex: 1 1 0;
-    }
-  }
-
-  &__title {
     font-family: $font-principal;
-    font-size: $text-xs;
+    font-style: italic;
+    font-weight: 600;
+    color: $on-dark-soft;
+  }
+
+  &__seal {
+    @include flex(row, center, flex-start, 0.45rem);
+    font-size: 0.68rem;
     font-weight: 800;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: $accent;
-    margin-bottom: 0.6rem;
   }
 
-  &__link {
-    @include flex(row, center, flex-start, 0.6rem);
-    min-height: 40px;
-    color: $on-dark-soft;
-    font-size: 0.94rem;
-    font-weight: 500;
-    transition:
-      color 0.2s ease,
-      transform 0.25s $ease;
-    @include focus-ring($accent);
+  // Ancla de "Oportunidades y alianzas" (menú móvil): fuera del acordeón para que exista aunque esté cerrado
+  &__anchor {
+    display: block;
+    width: 100%;
+    height: 0;
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
 
-    @media (hover: hover) {
-      &:hover {
-        color: $on-dark;
-        transform: translateX(3px);
-      }
+  &__link--two {
+    min-height: 48px;
+
+    span {
+      @include flex(column, flex-start, center);
+      line-height: 1.2;
     }
 
+    small {
+      font-size: 0.72rem;
+      color: $on-dark-soft;
+      opacity: 0.85;
+    }
+  }
+
+  &__cookies {
+    text-align: left;
+
     i {
-      width: 1rem;
       color: $accent;
     }
   }
 
-  &__city {
-    @include flex(row, center, flex-start, 0.6rem);
-    min-height: 40px;
+  // Tarjetas aceptadas + leyenda de pago seguro, lo que a Victor le "muestra serio"
+  &__secure {
+    @include flex(column, flex-start, flex-start, 0.4rem);
+    margin-top: 0.75rem;
+    font-size: 0.72rem;
     color: $on-dark-soft;
-    font-size: 0.94rem;
 
-    i {
-      width: 1rem;
+    > span:last-child {
+      @include flex(row, center, flex-start, 0.4rem);
+    }
+
+    > span:last-child i {
       color: $accent;
     }
   }
 
-  &__social {
-    @include flex(row, center, flex-start, 0.5rem);
-    margin-top: 0.6rem;
-  }
-
-  &__social-link {
-    @include flex(row, center, center);
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    border: 1px solid rgba($on-dark, 0.18);
+  &__cards {
+    @include flex(row, center, flex-start, 0.45rem);
+    font-size: 1.7rem;
     color: $on-dark;
-    transition:
-      background-color 0.25s ease,
-      color 0.25s ease,
-      transform 0.3s $ease-spring;
-    @include focus-ring($accent);
-
-    @media (hover: hover) {
-      &:hover {
-        background: $accent;
-        color: $navy;
-        transform: translateY(-3px);
-      }
-    }
   }
 
   &__bottom {
     @include container(1280px);
-    @include flex(column, flex-start, space-between, 0.35rem);
+    @include flex(column, flex-start, space-between, 0.75rem);
     margin-top: $space-lg;
     padding-top: 1.25rem;
     border-top: 1px solid rgba($on-dark, 0.1);
@@ -242,10 +243,13 @@ const socials = [
     }
   }
 
-  &__photo a {
-    color: $on-dark;
-    text-decoration: underline;
-    text-underline-offset: 2px;
+  &__meta {
+    @include flex(row, center, flex-start, 1rem);
+    flex-wrap: wrap;
+  }
+
+  &__by {
+    opacity: 0.75;
   }
 
   &__bakano {

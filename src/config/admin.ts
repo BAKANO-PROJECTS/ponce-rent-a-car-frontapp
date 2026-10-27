@@ -35,7 +35,10 @@ export const leadSources: Record<string, string> = {
   whatsapp_ad: 'Anuncio de WhatsApp',
   whatsapp_direct: 'WhatsApp directo',
   corporate: 'Empresas',
-  partner: 'Socio sobre Ruedas',
+  partner: 'Socio sobre Ruedas (antiguo)',
+  affiliate: 'Socio sobre Ruedas (afiliados)',
+  'owner-partner': 'Socio Propietario',
+  careers: 'Trabaja con nosotros',
   hotel: 'Hotel aliado',
   contact: 'Contacto',
   renaissance: 'Renaissance',
@@ -309,6 +312,10 @@ export const seoKeys: Record<string, string> = {
   partner: 'Socio sobre Ruedas',
   renaissance: 'Renaissance',
   contact: 'Contacto',
+  terms: 'Términos y condiciones',
+  privacy: 'Política de privacidad',
+  cookies: 'Política de cookies',
+  cancellation: 'Política de cancelación',
   'landing-guayaquil': 'Landing: autos Guayaquil',
   'landing-suv': 'Landing: SUV',
   'landing-trucks': 'Landing: camionetas',
@@ -543,6 +550,10 @@ export const walkInCopy = {
 
 // ─── Licencia de conducir ───────────────────────────────────────────────
 export const licenseCopy = {
+  docTitle: 'Documento de identidad',
+  docType: 'Tipo',
+  docNumber: 'Número',
+  docHint: 'La web ya no lo pide al reservar: se completa aquí al revisar la foto del documento.',
   title: 'Licencia de conducir',
   number: 'Número',
   expiresAt: 'Vence el',

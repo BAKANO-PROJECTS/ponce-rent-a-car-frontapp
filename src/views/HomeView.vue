@@ -7,9 +7,11 @@ import type { SeoPage } from '@/types'
 import HomeHero from '@/components/home/HomeHero.vue'
 import HomeCategories from '@/components/home/HomeCategories.vue'
 import HomeSteps from '@/components/home/HomeSteps.vue'
-import HomeAirport from '@/components/home/HomeAirport.vue'
-import HomeSections from '@/components/home/HomeSections.vue'
-import HomeTrust from '@/components/home/HomeTrust.vue'
+import HomeDelivery from '@/components/home/HomeDelivery.vue'
+import HomeWhy from '@/components/home/HomeWhy.vue'
+import HomeCommunity from '@/components/home/HomeCommunity.vue'
+import HomeHub from '@/components/home/HomeHub.vue'
+import HomeFaq from '@/components/home/HomeFaq.vue'
 import HomeFinalCta from '@/components/home/HomeFinalCta.vue'
 
 const { t, tx } = useI18n()
@@ -38,9 +40,11 @@ useSeo(() => ({
     <HomeHero />
     <HomeCategories />
     <HomeSteps />
-    <HomeAirport />
-    <HomeSections />
-    <HomeTrust />
+    <HomeDelivery />
+    <HomeWhy />
+    <HomeCommunity />
+    <HomeHub />
+    <HomeFaq />
     <HomeFinalCta />
   </div>
 </template>

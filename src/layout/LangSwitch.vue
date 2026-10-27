@@ -10,7 +10,11 @@ const options: Locale[] = ['es', 'en']
 
 <template>
   <div class="lang" :class="`lang--${tone}`" role="group" :aria-label="t('common.lang.label')">
-    <span class="lang__thumb" :class="{ 'lang__thumb--en': locale === 'en' }" aria-hidden="true"></span>
+    <span
+      class="lang__thumb"
+      :class="{ 'lang__thumb--en': locale === 'en' }"
+      aria-hidden="true"
+    ></span>
     <button
       v-for="code in options"
       :key="code"

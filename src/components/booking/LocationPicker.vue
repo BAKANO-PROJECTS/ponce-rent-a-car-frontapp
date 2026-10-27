@@ -7,7 +7,11 @@ import OptionCard from '@/components/ui/OptionCard.vue'
 import { booking, needsAddress } from '@/composables/booking/useBookingState'
 import type { LocationCode, LocationOption } from '@/types'
 
-/** Lugar de entrega y devolución. La devolución solo se pregunta si es distinta. */
+/**
+ * Lugar de entrega y devolución. "¿Mismo lugar u otro?" se pregunta a
+ * propósito, sin preselección: antes pasaba desapercibido. Otra dirección sin
+ * tarifa cargada se cotiza aparte al coordinar la entrega.
+ */
 const { t, tx } = useI18n()
 const catalog = useCatalogStore()
 
@@ -25,7 +29,13 @@ const fallback: LocationOption[] = (['airport', 'office', 'hotel', 'other'] as L
 }))
 const locations = computed(() => catalog.config?.booking.locations?.length ? catalog.config.booking.locations : fallback)
 const label = (l: LocationOption) => tx(l.label) || t(`common.locations.${l.code}`)
-const fee = (l: LocationOption) => (l.fee ? t('booking.dates.fee', { fee: money(l.fee) }) : '')
+const isPending = (l: LocationOption) => (l.code === 'other' || l.code === 'hotel') && !l.fee
+const fee = (l: LocationOption) =>
+  l.fee ? t('booking.dates.fee', { fee: money(l.fee) }) : isPending(l) ? t('booking.dates.toQuote') : ''
+const pendingChosen = computed(() => {
+  const codes = [booking.pickupLocation, booking.sameReturn === false ? booking.returnLocation : '']
+  return locations.value.some((l) => codes.includes(l.code) && isPending(l))
+})
 </script>
 
 <template>
@@ -59,14 +69,28 @@ const fee = (l: LocationOption) => (l.fee ? t('booking.dates.fee', { fee: money(
       </div>
     </Transition>
 
-    <label class="place__same">
-      <input v-model="booking.sameReturn" type="checkbox" class="place__box" />
-      <span class="place__tick" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
-      <span>{{ t('booking.dates.sameReturn') }}</span>
-    </label>
+    <h3 class="place__q place__q--sm">{{ t('booking.dates.returnQ') }}</h3>
+    <div class="place__list" role="radiogroup" :aria-label="t('booking.dates.returnQ')">
+      <OptionCard
+        compact
+        icon="fa-solid fa-rotate-left"
+        :title="t('booking.dates.sameReturn')"
+        :subtitle="t('booking.dates.sameReturnSub')"
+        :selected="booking.sameReturn === true"
+        @select="booking.sameReturn = true"
+      />
+      <OptionCard
+        compact
+        icon="fa-solid fa-flag-checkered"
+        :title="t('booking.dates.otherReturn')"
+        :subtitle="t('booking.dates.otherReturnSub')"
+        :selected="booking.sameReturn === false"
+        @select="booking.sameReturn = false"
+      />
+    </div>
 
     <Transition name="rise">
-      <div v-if="!booking.sameReturn" class="place__return">
+      <div v-if="booking.sameReturn === false" class="place__return">
         <h3 class="place__q place__q--sm">{{ t('booking.dates.returnPlace') }}</h3>
         <div class="place__list" role="radiogroup">
           <OptionCard
@@ -82,6 +106,12 @@ const fee = (l: LocationOption) => (l.fee ? t('booking.dates.fee', { fee: money(
         </div>
       </div>
     </Transition>
+
+    <Transition name="rise">
+      <p v-if="pendingChosen" class="place__pending">
+        <i class="fa-solid fa-circle-info"></i>{{ t('booking.dates.pendingNote') }}
+      </p>
+    </Transition>
   </div>
 </template>
 
@@ -95,7 +125,7 @@ const fee = (l: LocationOption) => (l.fee ? t('booking.dates.fee', { fee: money(
 
     &--sm {
       font-size: $text-base;
-      margin-bottom: 0.75rem;
+      margin-top: 0.4rem;
     }
   }
 
@@ -109,52 +139,22 @@ const fee = (l: LocationOption) => (l.fee ? t('booking.dates.fee', { fee: money(
     color: $ink-muted;
   }
 
-  &__same {
-    position: relative;
-    @include flex(row, center, flex-start, 0.75rem);
-    min-height: $tap;
-    margin: 0;
+  &__return {
+    @include flex(column, stretch, flex-start, 0.75rem);
+  }
+
+  &__pending {
+    @include flex(row, flex-start, flex-start, 0.5rem);
+    padding: 0.75rem 0.9rem;
+    border-radius: $radius-md;
+    background: $accent-soft;
     font-size: $text-sm;
-    font-weight: 600;
-    color: $ink;
-    cursor: pointer;
-  }
+    color: $ink-soft;
 
-  &__box {
-    position: absolute;
-    opacity: 0;
-    width: 1px;
-    height: 1px;
-    min-height: 0;
-  }
-
-  &__tick {
-    flex: 0 0 auto;
-    width: 26px;
-    height: 26px;
-    border-radius: 8px;
-    border: 2px solid $line-strong;
-    background: $surface;
-    color: transparent;
-    font-size: 0.75rem;
-    @include flex(row, center, center);
-    transition:
-      background-color 0.2s ease,
-      border-color 0.2s ease,
-      color 0.2s ease,
-      transform 0.35s $ease-spring;
-  }
-
-  &__box:checked + &__tick {
-    background: $blue;
-    border-color: $blue;
-    color: $surface;
-    transform: scale(1.08);
-  }
-
-  &__box:focus-visible + &__tick {
-    outline: 2px solid $blue;
-    outline-offset: 2px;
+    i {
+      margin-top: 0.15rem;
+      color: darken($accent-deep, 12%);
+    }
   }
 }
 </style>

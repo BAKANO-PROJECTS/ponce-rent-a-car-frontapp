@@ -1,20 +1,22 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from '@/i18n'
-import { phoneLink, site, whatsappLink } from '@/config/site'
+import { phoneLink, whatsappLink } from '@/config/site'
 import { useBodyScroll } from '@/composables/useBodyScroll'
 import { useMobileMenu } from '@/composables/useMobileMenu'
 import { track } from '@/composables/useAnalytics'
 import LangSwitch from './LangSwitch.vue'
-import { navLinks } from './navLinks'
+import { linkByKey, mobileKeys } from './navLinks'
 
 /**
- * Menú a pantalla completa (móvil y también el "resto" en escritorio).
- * Se monta por debajo del header para que la X de la hamburguesa siga a mano.
+ * Menú a pantalla completa (móvil y tablet). Se monta por debajo del header
+ * para que la X de la hamburguesa siga a mano. Orden y textos: los que pidió
+ * el cliente; cada fila tiene 56px de alto para el pulgar.
  */
 const { t } = useI18n()
 const menu = useMobileMenu()
 const panel = ref<HTMLElement | null>(null)
+const links = mobileKeys.map(linkByKey)
 
 useBodyScroll(menu.open)
 
@@ -32,6 +34,14 @@ watch(menu.open, async (isOpen) => {
   }
 })
 onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+
+// Etiqueta larga en el menú para las dos entradas que el cliente quiere más explícitas.
+const label = (key: string) =>
+  key === 'business'
+    ? t('common.nav.businessLong')
+    : key === 'airport'
+      ? t('common.nav.airportLong')
+      : t(`common.nav.${key}`)
 </script>
 
 <template>
@@ -48,30 +58,40 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       >
         <nav class="menu__inner">
           <ul class="menu__list">
-            <li v-for="(link, i) in navLinks" :key="link.key" class="menu__item" :style="{ '--i': i }">
+            <li v-for="(link, i) in links" :key="link.key" class="menu__item" :style="{ '--i': i }">
               <RouterLink :to="link.to" class="menu__link" @click="menu.close">
                 <span class="menu__icon"><i :class="link.icon"></i></span>
-                <span class="menu__label">{{ t(`common.nav.${link.key}`) }}</span>
+                <span class="menu__label">
+                  {{ label(link.key) }}
+                  <small v-if="link.hint">{{ t(`common.nav.${link.hint}`) }}</small>
+                </span>
                 <i class="fa-solid fa-arrow-right menu__arrow"></i>
               </RouterLink>
             </li>
           </ul>
 
-          <div class="menu__foot menu__item" :style="{ '--i': navLinks.length }">
-            <a :href="phoneLink" class="btn btn--ghost-light btn--block" @click="track('call_click', { from: 'menu' })">
-              <i class="fa-solid fa-phone"></i>
-              {{ site.phoneDisplay }}
-            </a>
-            <a
-              :href="whatsappLink()"
-              target="_blank"
-              rel="noopener"
-              class="btn btn--whatsapp btn--block"
-              @click="track('whatsapp_open', { from: 'menu' })"
-            >
-              <i class="fa-brands fa-whatsapp"></i>
-              {{ t('common.actions.whatsapp') }}
-            </a>
+          <div class="menu__foot menu__item" :style="{ '--i': links.length }">
+            <div class="menu__contact">
+              <a
+                :href="whatsappLink()"
+                target="_blank"
+                rel="noopener"
+                class="btn btn--whatsapp"
+                @click="track('whatsapp_open', { from: 'menu' })"
+              >
+                <i class="fa-brands fa-whatsapp"></i>{{ t('common.nav.whatsappDirect') }}
+              </a>
+              <a
+                :href="phoneLink"
+                class="btn btn--ghost-light"
+                @click="track('call_click', { from: 'menu' })"
+              >
+                <i class="fa-solid fa-phone"></i>{{ t('common.nav.call') }}
+              </a>
+            </div>
+            <p class="menu__bilingual">
+              <i class="fa-solid fa-language"></i>{{ t('common.nav.bilingual') }}
+            </p>
             <div class="menu__lang">
               <span>{{ t('common.lang.label') }}</span>
               <LangSwitch />
@@ -91,16 +111,15 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   padding-top: var(--header-h);
   background:
     radial-gradient(120% 60% at 100% 0%, rgba($blue, 0.35), transparent 60%),
-    radial-gradient(90% 50% at 0% 100%, rgba($accent, 0.12), transparent 60%),
-    $navy;
+    radial-gradient(90% 50% at 0% 100%, rgba($accent, 0.12), transparent 60%), $navy;
   color: $on-dark;
   overflow-y: auto;
   overscroll-behavior: contain;
 
   &__inner {
     @include container(640px);
-    @include flex(column, stretch, flex-start, 1.5rem);
-    padding-block: 1rem calc(2rem + var(--tabbar-h) + env(safe-area-inset-bottom));
+    @include flex(column, stretch, flex-start, 1.25rem);
+    padding-block: 0.5rem calc(2rem + var(--tabbar-h) + env(safe-area-inset-bottom));
   }
 
   &__list {
@@ -111,10 +130,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   &__link {
     @include flex(row, center, flex-start, 0.9rem);
     min-height: 56px;
-    padding: 0.35rem 0.25rem;
+    padding: 0.3rem 0.25rem;
     border-bottom: 1px solid rgba($on-dark, 0.08);
     font-family: $font-display;
-    font-size: 1.22rem;
+    font-size: 1.12rem;
     font-weight: 700;
     font-stretch: 110%;
     letter-spacing: -0.01em;
@@ -133,16 +152,26 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   &__icon {
     @include flex(row, center, center);
     flex: 0 0 auto;
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
     background: rgba($on-dark, 0.07);
     color: $accent;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
   }
 
   &__label {
     flex: 1;
+    @include flex(column, flex-start, center);
+    line-height: 1.15;
+
+    small {
+      font-family: $font-principal;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: $on-dark-soft;
+      letter-spacing: 0;
+    }
   }
 
   &__arrow {
@@ -152,12 +181,36 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   }
 
   &__foot {
-    @include flex(column, stretch, flex-start, 0.7rem);
+    @include flex(column, stretch, flex-start, 0.75rem);
+  }
+
+  // Dos botones de impacto, lado a lado, al alcance del pulgar
+  &__contact {
+    @include flex(row, stretch, stretch, 0.6rem);
+
+    > * {
+      flex: 1 1 0;
+      min-width: 0;
+      padding-inline: 0.75rem;
+      font-size: 0.88rem;
+    }
+  }
+
+  &__bilingual {
+    @include flex(row, center, center, 0.5rem);
+    font-size: $text-xs;
+    font-weight: 600;
+    color: $on-dark-soft;
+
+    i {
+      color: $accent;
+    }
   }
 
   &__lang {
     @include flex(row, center, space-between);
-    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgba($on-dark, 0.08);
     font-size: $text-sm;
     color: $on-dark-soft;
   }
@@ -167,7 +220,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     transition:
       opacity 0.45s $ease,
       transform 0.5s $ease;
-    transition-delay: calc(80ms + var(--i, 0) * 35ms);
+    transition-delay: calc(80ms + var(--i, 0) * 30ms);
   }
 }
 

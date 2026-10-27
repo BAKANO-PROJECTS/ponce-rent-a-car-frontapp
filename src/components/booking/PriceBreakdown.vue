@@ -5,7 +5,9 @@ import type { PriceLine } from '@/types'
 
 /**
  * Desglose línea por línea tal como lo calcula el backend. Las líneas en $0
- * también se muestran: ver "Km limitado $0" da tranquilidad, no ruido.
+ * también se muestran: ver "Kilometraje ilimitado incluido" da tranquilidad.
+ * Una línea "pendiente" (otra dirección) se cotiza aparte: muestra "Por cotizar".
+ * La garantía va separada: no es parte del alquiler ni del pago en línea.
  */
 withDefaults(
   defineProps<{
@@ -25,9 +27,10 @@ const { t, tx } = useI18n()
 <template>
   <div class="breakdown" :class="{ 'breakdown--compact': compact, 'breakdown--loading': loading }">
     <ul class="breakdown__lines">
-      <li v-for="line in lines" :key="line.key" class="breakdown__line">
+      <li v-for="line in lines" :key="line.key" class="breakdown__line" :class="{ 'breakdown__line--saving': line.amount < 0 }">
         <span>{{ tx(line.label) }}</span>
-        <span class="breakdown__amount">{{ money(line.amount, true) }}</span>
+        <span v-if="line.pending" class="breakdown__pending">{{ t('booking.bar.toQuote') }}</span>
+        <span v-else class="breakdown__amount">{{ money(line.amount, true) }}</span>
       </li>
     </ul>
     <div class="breakdown__total">
@@ -42,11 +45,12 @@ const { t, tx } = useI18n()
       <span>{{ t('booking.bar.deposit') }}</span>
       <span>{{ money(deposit, true) }}</span>
     </p>
-    <p v-if="guarantee" class="breakdown__meta breakdown__meta--muted">
-      <span><i class="fa-solid fa-shield-halved"></i> {{ t('booking.bar.guarantee') }}</span>
-      <span>{{ money(guarantee) }}</span>
-    </p>
     <p class="breakdown__note"><i class="fa-solid fa-circle-check"></i> {{ t('booking.bar.noSurprises') }}</p>
+    <p v-if="guarantee" class="breakdown__guarantee">
+      <span><i class="fa-solid fa-shield-halved"></i>{{ t('booking.bar.guarantee') }}</span>
+      <strong>{{ money(guarantee) }}</strong>
+      <small>{{ t('booking.bar.guaranteeNote') }}</small>
+    </p>
   </div>
 </template>
 
@@ -71,11 +75,27 @@ const { t, tx } = useI18n()
     color: $ink-soft;
   }
 
+  &__line--saving &__amount {
+    color: $success;
+  }
+
   &__amount {
     font-variant-numeric: tabular-nums;
     color: $ink;
     font-weight: 600;
     white-space: nowrap;
+  }
+
+  &__pending {
+    font-size: $text-xs;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    padding: 0.15rem 0.5rem;
+    border-radius: $radius-pill;
+    background: $accent-soft;
+    color: darken($accent-deep, 18%);
   }
 
   &__total {
@@ -95,15 +115,6 @@ const { t, tx } = useI18n()
 
   &__meta {
     font-weight: 600;
-
-    &--muted {
-      color: $ink-muted;
-      font-weight: 500;
-
-      i {
-        margin-right: 0.25rem;
-      }
-    }
   }
 
   &__note {
@@ -113,6 +124,34 @@ const { t, tx } = useI18n()
 
     i {
       margin-right: 0.3rem;
+    }
+  }
+
+  &__guarantee {
+    @include flex(row, center, space-between, 0.4rem 0.6rem);
+    flex-wrap: wrap;
+    padding: 0.65rem 0.8rem;
+    border-radius: $radius-sm;
+    background: $sand;
+    font-size: $text-xs;
+    font-weight: 600;
+    color: $ink-soft;
+
+    i {
+      margin-right: 0.35rem;
+      color: $navy;
+    }
+
+    strong {
+      color: $ink;
+      font-variant-numeric: tabular-nums;
+    }
+
+    small {
+      flex-basis: 100%;
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: $ink-muted;
     }
   }
 

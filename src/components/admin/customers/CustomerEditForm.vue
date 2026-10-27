@@ -6,7 +6,7 @@ import { licenseCopy as c } from '@/config/admin'
 import { adminCountries } from '@/composables/admin/useLicense'
 import type { CustomerForm } from '@/composables/admin/useCustomerEdit'
 
-/** Contacto, licencia y notas del cliente. Nombre y documento van atados a los documentos verificados. */
+/** Contacto, documento, licencia y notas del cliente. El documento se completa al revisar las fotos. */
 const props = defineProps<{ form: CustomerForm; errors: Partial<Record<keyof CustomerForm, string>> }>()
 const countries = computed(() => adminCountries())
 const err = (k: keyof CustomerForm) => props.errors[k] || ''
@@ -25,6 +25,26 @@ const err = (k: keyof CustomerForm) => props.errors[k] || ''
       <p v-if="err('email')" class="cform__err">{{ err('email') }}</p>
     </div>
     <PhoneInput id="cu-phone" v-model="form.phone" :label="c.phone" :invalid="!!err('phone')" />
+
+    <fieldset class="cform__group">
+      <legend><i class="fa-regular fa-id-card"></i> {{ c.docTitle }}</legend>
+      <FormRow basis="160px">
+        <div>
+          <label for="cu-doc-type">{{ c.docType }}</label>
+          <select id="cu-doc-type" v-model="form.documentType">
+            <option value="cedula">Cédula</option>
+            <option value="passport">Pasaporte</option>
+          </select>
+        </div>
+        <div>
+          <label for="cu-doc">{{ c.docNumber }}</label>
+          <input id="cu-doc" v-model="form.documentNumber" type="text" autocomplete="off" class="cform__mono"
+            :inputmode="form.documentType === 'cedula' ? 'numeric' : 'text'" :aria-invalid="!!err('documentNumber')" />
+          <p v-if="err('documentNumber')" class="cform__err">{{ err('documentNumber') }}</p>
+        </div>
+      </FormRow>
+      <p class="cform__hint">{{ c.docHint }}</p>
+    </fieldset>
 
     <fieldset class="cform__group">
       <legend><i class="fa-solid fa-id-card"></i> {{ c.title }}</legend>

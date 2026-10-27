@@ -10,6 +10,8 @@ export interface DisplayPricing {
   deposit: number
   guarantee: number
   days: number
+  /** Conceptos que se cotizan aparte al coordinar la entrega. */
+  pendingItems: string[]
   /** Precio "desde" de la categoría mientras aún no hay cotización. */
   fromPerDay: number
   state: 'ready' | 'loading' | 'invalid' | 'offline' | 'empty'
@@ -34,6 +36,7 @@ export function useDisplayPricing(step: Ref<number>) {
         deposit: p.deposit,
         guarantee: p.guaranteeAmount,
         days: p.days,
+        pendingItems: p.pendingItems || [],
         fromPerDay,
         state: 'ready',
       }
@@ -52,8 +55,13 @@ export function useDisplayPricing(step: Ref<number>) {
       lines: q?.lines || [],
       total: q?.total || 0,
       deposit: q?.deposit || 0,
-      guarantee: q?.guaranteeAmount || catalog.config?.booking.guaranteeAmount || 0,
+      guarantee:
+        q?.guaranteeAmount ||
+        catalog.bySlug(booking.categorySlug)?.guarantee ||
+        catalog.config?.booking.guaranteeAmount ||
+        0,
       days: q?.days || 0,
+      pendingItems: q?.pendingItems || [],
       fromPerDay,
       state,
     }

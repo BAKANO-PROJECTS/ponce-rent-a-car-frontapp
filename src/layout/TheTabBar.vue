@@ -41,11 +41,21 @@ onBeforeUnmount(() => {
 
 <template>
   <nav ref="bar" class="tabbar" :aria-label="t('common.nav.menu')">
-    <RouterLink :to="home.to" class="tabbar__item" exact-active-class="tabbar__item--on" @click="menu.close">
+    <RouterLink
+      :to="home.to"
+      class="tabbar__item"
+      exact-active-class="tabbar__item--on"
+      @click="menu.close"
+    >
       <i :class="home.icon"></i>
       <span>{{ t(`common.nav.${home.key}`) }}</span>
     </RouterLink>
-    <RouterLink :to="left.to" class="tabbar__item" active-class="tabbar__item--on" @click="menu.close">
+    <RouterLink
+      :to="left.to"
+      class="tabbar__item"
+      active-class="tabbar__item--on"
+      @click="menu.close"
+    >
       <i :class="left.icon"></i>
       <span>{{ t(`common.nav.${left.key}`) }}</span>
     </RouterLink>
@@ -55,7 +65,12 @@ onBeforeUnmount(() => {
       <span>{{ t('home.layout.book') }}</span>
     </RouterLink>
 
-    <RouterLink :to="right.to" class="tabbar__item" active-class="tabbar__item--on" @click="menu.close">
+    <RouterLink
+      :to="right.to"
+      class="tabbar__item"
+      active-class="tabbar__item--on"
+      @click="menu.close"
+    >
       <i :class="right.icon"></i>
       <span>{{ t(`common.nav.${right.key}`) }}</span>
     </RouterLink>

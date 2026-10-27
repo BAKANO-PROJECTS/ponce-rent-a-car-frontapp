@@ -21,11 +21,30 @@ const es = {
     other: 'Lo coordinamos con tu asesor',
   },
   who: {
-    title: '¿Cuántas personas viajarán?',
-    subtitle: 'Así te sugerimos el tamaño correcto.',
-    hint12: 'Económico o sedán',
-    hint35: 'Sedán o SUV',
-    hint6: 'Van',
+    title: '¿Qué categoría se adapta mejor a tu viaje?',
+    subtitle: 'Elige la que más se parezca. Tu asesor afina el modelo contigo.',
+    cats: {
+      sedan: {
+        title: 'Sedán, Hatchback o Eléctrico (EV)',
+        people: '1 a 5 personas',
+        text: 'Ágil, cómodo y ahorrador para moverte por la ciudad.',
+      },
+      suv: {
+        title: 'SUV o Crossover',
+        people: '1 a 7 personas',
+        text: 'Más espacio, altura y confort para la familia o carretera.',
+      },
+      van: {
+        title: 'Van / Minivan',
+        people: '8 o más personas',
+        text: 'Capacidad total para grupos, eventos o viajes en delegación.',
+      },
+      luxury: {
+        title: 'Gama Alta & Lujo',
+        people: '1 a 7 personas',
+        text: 'Elegancia, presencia imponente y máximo estatus ejecutivo.',
+      },
+    },
     saving: 'Guardando tus respuestas…',
     error: 'No pudimos guardar tus respuestas. Revisa tu conexión.',
     fallback: 'Escribirnos por WhatsApp de todos modos',
@@ -74,11 +93,30 @@ const en: typeof es = {
     other: 'We will arrange it with your agent',
   },
   who: {
-    title: 'How many people will travel?',
-    subtitle: 'This helps us suggest the right size.',
-    hint12: 'Compact or sedan',
-    hint35: 'Sedan or SUV',
-    hint6: 'Van',
+    title: 'Which category fits your trip best?',
+    subtitle: 'Pick the closest one. Your agent fine-tunes the model with you.',
+    cats: {
+      sedan: {
+        title: 'Sedan, Hatchback or Electric (EV)',
+        people: '1 to 5 people',
+        text: 'Nimble, comfortable and fuel-efficient for the city.',
+      },
+      suv: {
+        title: 'SUV or Crossover',
+        people: '1 to 7 people',
+        text: 'More space, height and comfort for the family or the road.',
+      },
+      van: {
+        title: 'Van / Minivan',
+        people: '8 or more people',
+        text: 'Full capacity for groups, events or delegation trips.',
+      },
+      luxury: {
+        title: 'Premium & Luxury',
+        people: '1 to 7 people',
+        text: 'Elegance, commanding presence and top executive status.',
+      },
+    },
     saving: 'Saving your answers…',
     error: "We couldn't save your answers. Check your connection.",
     fallback: 'Message us on WhatsApp anyway',

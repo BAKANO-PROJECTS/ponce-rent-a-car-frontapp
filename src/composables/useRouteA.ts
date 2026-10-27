@@ -20,6 +20,30 @@ const { locale } = useI18n()
 const STORAGE_KEY = 'ponce_route_a'
 export const ROUTE_A_TOTAL = 4
 
+/**
+ * Pregunta 3: la categoría que se adapta al viaje. Cada tarjeta fija el slug
+ * del catálogo y, para el asesor, el tramo de pasajeros que corresponde.
+ */
+export interface RouteACategory {
+  key: 'sedan' | 'suv' | 'van' | 'luxury'
+  slug: string
+  passengers: PassengersBucket
+  icon: string
+}
+
+export const ROUTE_A_CATEGORIES: RouteACategory[] = [
+  { key: 'sedan', slug: 'sedan', passengers: '3-5', icon: 'fa-solid fa-car-side' },
+  { key: 'suv', slug: 'suv', passengers: '3-5', icon: 'fa-solid fa-car-rear' },
+  { key: 'van', slug: 'van', passengers: '6+', icon: 'fa-solid fa-van-shuttle' },
+  { key: 'luxury', slug: 'lujo', passengers: '3-5', icon: 'fa-solid fa-gem' },
+]
+
+/** Nombre legible de la categoría elegida (para el mensaje de WhatsApp). */
+function categoryLabel(slug: string): string {
+  const cat = ROUTE_A_CATEGORIES.find((c) => c.slug === slug)
+  return cat ? t(`routeA.who.cats.${cat.key}.title`) : slug
+}
+
 interface Answers {
   startDate: string
   startTime: string
@@ -93,7 +117,7 @@ const whenDone = computed(() => Boolean(answers.startDate && answers.startTime &
 const maxStep = computed(() => {
   if (!whenDone.value) return 1
   if (!answers.location) return 2
-  if (!answers.passengers || !lead.leadId) return 3
+  if (!answers.categorySlug || !lead.leadId) return 3
   return 4
 })
 
@@ -124,11 +148,16 @@ function buildMessage(): string {
   }
   if (answers.duration) parts.push(t('routeA.message.duration', { duration: t(`common.durations.${answers.duration}`) }))
   if (answers.location) parts.push(t('routeA.message.location', { location: t(`common.locations.${answers.location}`) }))
-  if (answers.passengers) {
+  if (answers.categorySlug) parts.push(t('routeA.message.category', { category: categoryLabel(answers.categorySlug) }))
+  else if (answers.passengers) {
     parts.push(t('routeA.message.passengers', { passengers: t(`common.passengers.${answers.passengers}`) }))
   }
-  if (answers.categorySlug) parts.push(t('routeA.message.category', { category: answers.categorySlug }))
   return parts.join(' ')
+}
+
+function chooseCategory(cat: RouteACategory) {
+  answers.categorySlug = cat.slug
+  answers.passengers = cat.passengers
 }
 
 /** Guarda (o actualiza) el lead con las tres respuestas. */
@@ -142,6 +171,7 @@ async function complete(): Promise<boolean> {
       duration: answers.duration,
       location: answers.location,
       passengers: answers.passengers,
+      category: answers.categorySlug,
     })
   }
   try {
@@ -256,6 +286,7 @@ export function useRouteA() {
     whenDone,
     maxStep,
     complete,
+    chooseCategory,
     openWhatsapp,
     callNow,
     fallbackWhatsapp,

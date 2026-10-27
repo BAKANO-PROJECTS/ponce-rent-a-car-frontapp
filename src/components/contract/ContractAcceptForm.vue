@@ -2,18 +2,13 @@
 import { useI18n } from '@/i18n'
 
 /**
- * Aceptación electrónica: casilla + nombre + documento. Los campos llegan
- * vacíos a propósito: escribirlos es parte del consentimiento.
+ * Aceptación electrónica con una sola casilla: el cliente confirma que sus
+ * datos son correctos y acepta las condiciones. El texto completo se puede
+ * leer arriba (el contrato) y en la página de términos.
  */
-defineProps<{
-  errors: { name: string; documentNumber: string; checked: string }
-  submitting: boolean
-  note?: string
-}>()
-const emit = defineEmits<{ submit: [] }>()
+defineProps<{ errors: { checked: string }; submitting: boolean; note?: string }>()
+const emit = defineEmits<{ submit: []; summary: [] }>()
 const checked = defineModel<boolean>('checked', { required: true })
-const name = defineModel<string>('name', { required: true })
-const documentNumber = defineModel<string>('documentNumber', { required: true })
 const { t } = useI18n()
 </script>
 
@@ -26,21 +21,17 @@ const { t } = useI18n()
     </label>
     <p v-if="errors.checked" class="caccept__err" role="alert">{{ errors.checked }}</p>
 
-    <div class="caccept__field" :class="{ 'caccept__field--err': errors.name }">
-      <label for="ct-name">{{ t('booking.contract.name') }}</label>
-      <input id="ct-name" v-model="name" type="text" autocomplete="off" autocapitalize="words" spellcheck="false"
-        :placeholder="t('booking.contract.namePh')" :aria-invalid="!!errors.name" />
-      <p v-if="errors.name" class="caccept__err" role="alert">{{ errors.name }}</p>
-    </div>
+    <p class="caccept__links">
+      <button type="button" class="caccept__link" @click="emit('summary')">
+        <i class="fa-solid fa-list-check"></i>{{ t('booking.contract.summaryLink') }}
+      </button>
+      <span aria-hidden="true">·</span>
+      <RouterLink to="/terminos-y-condiciones" target="_blank" class="caccept__link">
+        <i class="fa-solid fa-arrow-up-right-from-square"></i>{{ t('booking.contract.fullLink') }}
+      </RouterLink>
+    </p>
 
-    <div class="caccept__field" :class="{ 'caccept__field--err': errors.documentNumber }">
-      <label for="ct-doc">{{ t('booking.contract.document') }}</label>
-      <input id="ct-doc" v-model="documentNumber" type="text" autocomplete="off" autocapitalize="characters"
-        spellcheck="false" :placeholder="t('booking.contract.documentPh')" :aria-invalid="!!errors.documentNumber" />
-      <p v-if="errors.documentNumber" class="caccept__err" role="alert">{{ errors.documentNumber }}</p>
-    </div>
-
-    <p class="caccept__hint">{{ note || t('booking.contract.hint') }}</p>
+    <p v-if="note" class="caccept__hint">{{ note }}</p>
 
     <button type="submit" class="btn btn--primary btn--lg btn--block" :disabled="submitting">
       <i :class="submitting ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-file-signature'"></i>
@@ -61,6 +52,8 @@ const { t } = useI18n()
     @include flex(row, flex-start, flex-start, 0.7rem);
     min-height: $tap;
     font-weight: 700;
+    font-size: $text-sm;
+    line-height: 1.45;
     color: $ink;
     cursor: pointer;
 
@@ -89,31 +82,38 @@ const { t } = useI18n()
   &__box {
     flex: 0 0 24px;
     height: 24px;
+    margin-top: 0.1rem;
     border-radius: 7px;
     border: 2px solid $line-strong;
     color: transparent;
     font-size: 0.75rem;
     @include flex(row, center, center);
-    transition: background-color 0.18s ease, border-color 0.18s ease;
-  }
-
-  &__field label {
-    display: block;
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: $ink-soft;
-    margin-bottom: 0.4rem;
-  }
-
-  &__field--err input {
-    border-color: $danger;
+    transition:
+      background-color 0.18s ease,
+      border-color 0.18s ease;
   }
 
   &__err {
-    margin-top: 0.3rem;
     font-size: $text-xs;
     font-weight: 600;
     color: $danger;
+  }
+
+  &__links {
+    @include flex(row, center, flex-start, 0.5rem);
+    flex-wrap: wrap;
+    font-size: $text-xs;
+    color: $ink-muted;
+  }
+
+  &__link {
+    @include flex(row, center, center, 0.35rem);
+    min-height: 32px;
+    font-size: $text-xs;
+    font-weight: 700;
+    color: $blue;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   &__hint {

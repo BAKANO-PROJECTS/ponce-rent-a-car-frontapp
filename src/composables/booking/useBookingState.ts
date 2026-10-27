@@ -1,6 +1,7 @@
 import { computed, reactive, watch } from 'vue'
 import { toGuayaquilIso } from '@/utils/format'
 import type {
+  BillingInput,
   LocationCode,
   MileageOption,
   PublicReservation,
@@ -15,20 +16,14 @@ import type {
  * la reserva, el cliente sigue donde iba y no vuelve a escribir nada.
  */
 
-const KEY = 'ponce_booking_v1'
+const KEY = 'ponce_booking_v2'
 
+/** Solo lo necesario para apartar: el documento y la licencia se revisan en las fotos. */
 export interface DriverDraft {
   name: string
-  documentType: 'cedula' | 'passport'
-  documentNumber: string
   email: string
-  phonePrefix: string
   phone: string
   country: string
-  /** Licencia: vigente hasta la devolución. El país de emisión arranca igual al de residencia. */
-  licenseNumber: string
-  licenseExpiresAt: string
-  licenseCountry: string
 }
 
 export interface BookingReservation {
@@ -43,18 +38,22 @@ export interface BookingReservation {
 
 export interface BookingState {
   categorySlug: string
+  /** Modelo que el cliente marcó en el catálogo (marca y modelo). No es vinculante. */
+  preferredUnit: string
   pickupDate: string
   pickupTime: string
   returnDate: string
   returnTime: string
   pickupLocation: LocationCode | ''
-  sameReturn: boolean
+  /** null = todavía no eligió si devuelve en el mismo lugar o en otro. */
+  sameReturn: boolean | null
   returnLocation: LocationCode | ''
   pickupAddress: string
   mileage: MileageOption
   coverage: string
   extras: Record<string, number>
   driver: DriverDraft
+  billing: BillingInput
   reservation: BookingReservation | null
   documents: { license: boolean; identity: boolean }
   /** Contrato aceptado en línea (paso Contrato). El checkout lo exige si así está configurado. */
@@ -63,35 +62,31 @@ export interface BookingState {
 }
 
 function blankDriver(): DriverDraft {
-  return {
-    name: '',
-    documentType: 'cedula',
-    documentNumber: '',
-    email: '',
-    phonePrefix: '+593',
-    phone: '',
-    country: 'EC',
-    licenseNumber: '',
-    licenseExpiresAt: '',
-    licenseCountry: 'EC',
-  }
+  return { name: '', email: '', phone: '', country: 'EC' }
+}
+
+export function blankBilling(): BillingInput {
+  return { type: 'final', name: '', idNumber: '', address: '' }
 }
 
 function blank(): BookingState {
   return {
     categorySlug: '',
+    preferredUnit: '',
     pickupDate: '',
     pickupTime: '',
     returnDate: '',
     returnTime: '',
     pickupLocation: '',
-    sameReturn: true,
+    sameReturn: null,
     returnLocation: '',
     pickupAddress: '',
-    mileage: 'limited',
+    // Ilimitado viene incluido; "limitado" es la opción para ahorrar.
+    mileage: 'unlimited',
     coverage: '',
     extras: {},
     driver: blankDriver(),
+    billing: blankBilling(),
     reservation: null,
     documents: { license: false, identity: false },
     contractSigned: false,
@@ -104,7 +99,12 @@ function load(): BookingState {
     const raw = sessionStorage.getItem(KEY)
     if (!raw) return blank()
     const saved = JSON.parse(raw) as Partial<BookingState>
-    return { ...blank(), ...saved, driver: { ...blankDriver(), ...(saved.driver || {}) } }
+    return {
+      ...blank(),
+      ...saved,
+      driver: { ...blankDriver(), ...(saved.driver || {}) },
+      billing: { ...blankBilling(), ...(saved.billing || {}) },
+    }
   } catch {
     return blank()
   }
@@ -130,9 +130,10 @@ export const pickupAt = computed(() =>
 export const returnAt = computed(() =>
   booking.returnDate && booking.returnTime ? toGuayaquilIso(booking.returnDate, booking.returnTime) : '',
 )
-export const effectiveReturnLocation = computed<LocationCode | ''>(() =>
-  booking.sameReturn ? booking.pickupLocation : booking.returnLocation,
-)
+export const effectiveReturnLocation = computed<LocationCode | ''>(() => {
+  if (booking.sameReturn === null) return ''
+  return booking.sameReturn ? booking.pickupLocation : booking.returnLocation
+})
 
 /** Días como los cuenta el backend: ceil(horas / 24), mínimo 1. Solo para mostrar. */
 export const localDays = computed(() => {
@@ -156,6 +157,8 @@ export const quoteInput = computed<QuoteInput | null>(() => {
     extras: Object.entries(booking.extras)
       .filter(([, q]) => q > 0)
       .map(([code, quantity]) => ({ code, quantity })),
+    // Con factura se suma el IVA: el total de la barra cambia en vivo.
+    billing: { type: booking.billing.type },
   }
 })
 
@@ -166,9 +169,14 @@ export function driverPhone(): string {
   return booking.driver.phone
 }
 
-/** Firma de lo que define el precio y al conductor: si cambia, la reserva ya no sirve. */
+/** Firma de lo que define el precio y al cliente: si cambia, la reserva ya no sirve. */
 export function currentSignature(): string {
-  return JSON.stringify({ q: quoteInput.value, d: booking.driver.documentNumber, a: booking.pickupAddress })
+  return JSON.stringify({
+    q: quoteInput.value,
+    d: booking.driver.email.trim().toLowerCase(),
+    b: booking.billing,
+    a: booking.pickupAddress,
+  })
 }
 
 export function clearReservation() {
@@ -177,10 +185,11 @@ export function clearReservation() {
   booking.contractSigned = false
 }
 
-/** Tras un pago aprobado se empieza de cero, pero sin volver a pedir los datos del conductor. */
+/** Tras un pago aprobado se empieza de cero, pero sin volver a pedir los datos del cliente. */
 export function resetBooking() {
   const driver = { ...booking.driver }
-  Object.assign(booking, blank(), { driver })
+  const billing = { ...booking.billing }
+  Object.assign(booking, blank(), { driver, billing })
 }
 
 function ymdOf(iso: string) {
@@ -207,9 +216,16 @@ export function adoptReservation(res: PublicReservation, token: string) {
     mileage: res.mileage,
     coverage: res.coverage,
     extras: Object.fromEntries(res.extras.map((e) => [e.code, e.quantity])),
+    billing: { ...blankBilling(), ...(res.billing || {}) },
     documents: { ...res.documents },
     contractSigned: res.contract?.status === 'signed',
   })
+  booking.driver = {
+    ...booking.driver,
+    name: res.driver.name || booking.driver.name,
+    email: res.driver.email || booking.driver.email,
+    phone: res.driver.phone || booking.driver.phone,
+  }
   booking.reservation = {
     code: res.code,
     token,

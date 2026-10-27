@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from '@/i18n'
 import { booking } from '@/composables/booking/useBookingState'
 import { contractRequired, useContract } from '@/composables/booking/useContract'
@@ -7,8 +7,15 @@ import ContractViewer from '@/components/contract/ContractViewer.vue'
 import ContractAcceptForm from '@/components/contract/ContractAcceptForm.vue'
 import ContractSeal from '@/components/contract/ContractSeal.vue'
 
-/** Paso 9: leer el contrato generado con los datos de la reserva y aceptarlo. */
+/** Paso 9: leer el contrato generado con los datos de la reserva y aceptarlo con una sola casilla. */
 const { t } = useI18n()
+const viewer = ref<HTMLElement | null>(null)
+
+/** "Ver resumen de condiciones": lleva al recuadro del contrato, que ya está en pantalla. */
+function showSummary() {
+  viewer.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  viewer.value?.querySelector<HTMLElement>('.cviewer__scroll')?.focus({ preventScroll: true })
+}
 const { contract, loading, loadError, submitting, form, errors, signed, pdfUrl, load, accept } = useContract(
   () => booking.reservation?.code || '',
   () => booking.reservation?.token || '',
@@ -48,6 +55,7 @@ onMounted(load)
         {{ contractRequired ? t('booking.contract.requiredNote') : t('booking.contract.optional') }}
       </p>
 
+      <div ref="viewer">
       <ContractViewer :title="contract.title" :text="contract.text" :meta="meta" :hint="t('booking.contract.readHint')">
         <template #actions>
           <a :href="pdfUrl" target="_blank" rel="noopener" class="btn btn--ghost btn--sm">
@@ -55,18 +63,18 @@ onMounted(load)
           </a>
         </template>
       </ContractViewer>
+      </div>
 
       <Transition name="rise" mode="out-in">
-        <ContractSeal v-if="signed" key="seal" :acceptance="contract.acceptance" :hash="contract.hash" :version="contract.version" />
+        <ContractSeal v-if="signed" key="seal" :acceptance="contract.acceptance" :version="contract.version" />
         <ContractAcceptForm
           v-else
           key="form"
           v-model:checked="form.checked"
-          v-model:name="form.name"
-          v-model:document-number="form.documentNumber"
           :errors="errors"
           :submitting="submitting"
           @submit="onAccept"
+          @summary="showSummary"
         />
       </Transition>
     </template>

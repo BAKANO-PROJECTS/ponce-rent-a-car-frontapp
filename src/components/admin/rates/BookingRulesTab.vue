@@ -71,7 +71,7 @@ const userStore = useUserStore()
         </div>
       </FormRow>
       <FormRow>
-        <MoneyInput v-model="form.booking.guaranteeAmount" label="Garantía del vehículo" hint="Informativa: se bloquea en el retiro con Datafast, no se cobra online." />
+        <MoneyInput v-model="form.booking.guaranteeAmount" label="Garantía general" hint="Se gestiona al retirar (tarjeta, efectivo o transferencia), no se cobra online. Cada categoría puede fijar la suya en Flota." />
       </FormRow>
     </AdminCard>
 
@@ -80,14 +80,16 @@ const userStore = useUserStore()
       <p class="rules__hint">Si lo apagas, el paso Contrato de la reserva web queda opcional. El texto se edita en Contrato.</p>
     </AdminCard>
 
-    <AdminCard title="Kilometraje" icon="fa-solid fa-gauge">
+    <AdminCard title="Kilometraje (general)" icon="fa-solid fa-gauge">
+      <p class="rules__hint">El ilimitado viene incluido en el precio base cuando su valor es $0. El limitado es la opción para ahorrar. Cada categoría puede tener sus propias reglas en Flota.</p>
       <FormRow basis="170px">
         <div>
           <label for="r-km">Km incluidos por día (limitado)</label>
           <input id="r-km" v-model.number="form.booking.mileage.limitedKmPerDay" type="number" min="0" />
         </div>
         <MoneyInput v-model="form.booking.mileage.extraKmPrice" label="Precio por km adicional" />
-        <MoneyInput v-model="form.booking.mileage.unlimitedPricePerDay" label="Kilometraje ilimitado" suffix="/ día" />
+        <MoneyInput v-model="form.booking.mileage.limitedDiscountPerDay" label="Ahorro por elegir limitado" suffix="/ día" />
+        <MoneyInput v-model="form.booking.mileage.unlimitedPricePerDay" label="Recargo del ilimitado" suffix="/ día" hint="$0 = incluido en el precio." />
       </FormRow>
     </AdminCard>
 

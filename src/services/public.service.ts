@@ -1,5 +1,6 @@
 import APIBase from './httpBase'
 import type {
+  BillingInput,
   Category,
   CheckoutConfig,
   Coverage,
@@ -85,6 +86,7 @@ class PublicService extends APIBase {
   async createReservation(
     input: QuoteInput & {
       driver: DriverInput
+      billing: BillingInput
       language: 'es' | 'en'
       leadId?: string | null
       attribution?: Partial<Attribution>

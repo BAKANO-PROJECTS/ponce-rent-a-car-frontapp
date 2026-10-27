@@ -1,33 +1,26 @@
 <script setup lang="ts">
 import { onBeforeUnmount } from 'vue'
 import { useI18n } from '@/i18n'
-import { useRouteA } from '@/composables/useRouteA'
+import { ROUTE_A_CATEGORIES, useRouteA, type RouteACategory } from '@/composables/useRouteA'
 import OptionCard from '@/components/ui/OptionCard.vue'
-import type { PassengersBucket } from '@/types'
 
 /**
- * Pregunta 3: cuántas personas. Al elegir se guarda el lead; solo con el lead
- * guardado se pasa a elegir canal. Si la red falla: reintento y, como último
- * recurso, WhatsApp con el mensaje armado en el navegador.
+ * Pregunta 3: qué categoría se adapta al viaje. Al elegir se guarda el lead;
+ * solo con el lead guardado se pasa a elegir canal. Si la red falla: reintento
+ * y, como último recurso, WhatsApp con el mensaje armado en el navegador.
  */
 const emit = defineEmits<{ done: [] }>()
 const { t } = useI18n()
-const { answers, saving, saveError, complete, fallbackWhatsapp } = useRouteA()
-
-const options: { code: PassengersBucket; icon: string; hint: string }[] = [
-  { code: '1-2', icon: 'fa-solid fa-user', hint: 'hint12' },
-  { code: '3-5', icon: 'fa-solid fa-user-group', hint: 'hint35' },
-  { code: '6+', icon: 'fa-solid fa-people-group', hint: 'hint6' },
-]
+const { answers, saving, saveError, complete, chooseCategory, fallbackWhatsapp } = useRouteA()
 
 let timer = 0
 async function save() {
   if (await complete()) emit('done')
 }
 
-function choose(code: PassengersBucket) {
+function choose(cat: RouteACategory) {
   if (saving.value) return
-  answers.passengers = code
+  chooseCategory(cat)
   window.clearTimeout(timer)
   timer = window.setTimeout(save, 250)
 }
@@ -38,16 +31,17 @@ onBeforeUnmount(() => window.clearTimeout(timer))
   <div class="who" :aria-busy="saving">
     <div class="who__options" role="radiogroup" :aria-label="t('routeA.who.title')">
       <OptionCard
-        v-for="(opt, i) in options"
-        :key="opt.code"
+        v-for="(cat, i) in ROUTE_A_CATEGORIES"
+        :key="cat.slug"
         class="who__opt"
         :style="{ '--i': i }"
-        :selected="answers.passengers === opt.code"
+        :selected="answers.categorySlug === cat.slug"
         :disabled="saving"
-        :icon="opt.icon"
-        :title="`${t(`common.passengers.${opt.code}`)} ${t('common.units.people')}`"
-        :subtitle="t(`routeA.who.${opt.hint}`)"
-        @select="choose(opt.code)"
+        :icon="cat.icon"
+        :title="t(`routeA.who.cats.${cat.key}.title`)"
+        :badge="t(`routeA.who.cats.${cat.key}.people`)"
+        :subtitle="t(`routeA.who.cats.${cat.key}.text`)"
+        @select="choose(cat)"
       />
     </div>
 

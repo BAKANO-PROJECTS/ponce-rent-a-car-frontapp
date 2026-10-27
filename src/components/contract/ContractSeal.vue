@@ -4,8 +4,8 @@ import { useI18n } from '@/i18n'
 import { formatDate } from '@/utils/format'
 import type { ContractAcceptance } from '@/types/contract'
 
-/** Sello de un contrato ya aceptado: quién, cuándo y la huella del texto. */
-const props = defineProps<{ acceptance: ContractAcceptance | null; hash: string | null; version: number | null }>()
+/** Sello de un contrato ya aceptado: quién, cuándo y versión. Sin códigos técnicos para el cliente. */
+const props = defineProps<{ acceptance: ContractAcceptance | null; version: number | null }>()
 const { t } = useI18n()
 
 const when = computed(() =>
@@ -19,10 +19,8 @@ const when = computed(() =>
     <div class="cseal__body">
       <strong>{{ t('booking.contract.signedTitle') }}</strong>
       <p>{{ t('booking.contract.signedBody', { name: acceptance?.name || '', date: when }) }}</p>
-      <p v-if="version" class="cseal__meta">{{ t('booking.contract.version', { n: version }) }}</p>
-      <p v-if="hash" class="cseal__hash">
-        <span>{{ t('booking.contract.fingerprint') }}</span>
-        <code>{{ hash }}</code>
+      <p class="cseal__meta">
+        <span v-if="version">{{ t('booking.contract.version', { n: version }) }} · </span>{{ t('booking.contract.electronic') }}
       </p>
     </div>
   </div>
@@ -61,25 +59,6 @@ const when = computed(() =>
   &__meta {
     font-size: $text-xs;
     color: $ink-muted;
-  }
-
-  &__hash {
-    margin-top: 0.3rem;
-    @include flex(column, stretch, flex-start, 0.15rem);
-
-    span {
-      font-size: 0.7rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: $ink-muted;
-    }
-
-    code {
-      font-size: 0.72rem;
-      word-break: break-all;
-      color: $ink;
-    }
   }
 }
 </style>

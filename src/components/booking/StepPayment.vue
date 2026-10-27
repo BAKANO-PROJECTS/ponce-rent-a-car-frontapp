@@ -1,30 +1,38 @@
 <script setup lang="ts">
 import { computed, ref, watchEffect } from 'vue'
 import { useI18n } from '@/i18n'
-import { money } from '@/utils/format'
 import { whatsappLink } from '@/config/site'
 import { useCatalogStore } from '@/stores/catalog'
 import { track } from '@/composables/useAnalytics'
-import OptionCard from '@/components/ui/OptionCard.vue'
 import { booking } from '@/composables/booking/useBookingState'
+import PaymentSummaryCard from './PaymentSummaryCard.vue'
+import PaymentOptions from './PaymentOptions.vue'
+import PaymentNotIncluded from './PaymentNotIncluded.vue'
 import PayphoneBox from './PayphoneBox.vue'
 
 /**
- * Paso 9: separar con el depósito o pagar todo. Sin Payphone configurado se
- * ofrece terminar por WhatsApp con el código: nunca un error sin salida.
+ * Paso 10: resumen transparente, dos opciones con PayPhone (total o el
+ * porcentaje para asegurar) y la alternativa por WhatsApp. Sin Payphone
+ * configurado se ofrece terminar por WhatsApp con el código: nunca un error sin salida.
  */
 const { t } = useI18n()
 const catalog = useCatalogStore()
 
 const res = computed(() => booking.reservation)
 const enabled = computed(() => Boolean(catalog.config?.payphoneEnabled))
+const deposit = computed(() => res.value?.pricing.deposit || 0)
+const total = computed(() => res.value?.pricing.total || 0)
 const canDeposit = computed(
-  () => catalog.config?.booking.depositMode !== 'none' && (res.value?.pricing.deposit || 0) > 0 && (res.value?.pricing.deposit || 0) < (res.value?.pricing.total || 0),
+  () => catalog.config?.booking.depositMode !== 'none' && deposit.value > 0 && deposit.value < total.value,
 )
-const amount = computed(() =>
-  booking.payMode === 'deposit' && canDeposit.value ? res.value?.pricing.deposit || 0 : res.value?.pricing.total || 0,
-)
-const balance = computed(() => (res.value ? res.value.pricing.total - res.value.pricing.deposit : 0))
+/** Porcentaje que se muestra: el configurado o, con monto fijo, el que resulte del total. */
+const pct = computed(() => {
+  const b = catalog.config?.booking
+  if (b?.depositMode === 'percent') return b.depositValue
+  return total.value ? Math.round((deposit.value / total.value) * 100) : 0
+})
+const balance = computed(() => total.value - deposit.value)
+const amount = computed(() => (booking.payMode === 'deposit' && canDeposit.value ? deposit.value : total.value))
 const paying = ref(false)
 
 watchEffect(() => {
@@ -33,7 +41,8 @@ watchEffect(() => {
 
 const waLink = computed(() => whatsappLink(t('booking.payment.whatsappMsg', { code: res.value?.code || '' })))
 
-function pay() {
+function pay(mode: 'deposit' | 'full') {
+  booking.payMode = mode
   paying.value = true
 }
 
@@ -44,25 +53,7 @@ function onWhatsapp() {
 
 <template>
   <div v-if="res" class="pay">
-    <div v-if="enabled && !paying" class="pay__options" role="radiogroup">
-      <OptionCard
-        v-if="canDeposit"
-        icon="fa-solid fa-lock"
-        :title="t('booking.payment.deposit')"
-        :subtitle="t('booking.payment.depositSub', { balance: money(balance) })"
-        :price="money(res.pricing.deposit)"
-        :selected="booking.payMode === 'deposit'"
-        @select="booking.payMode = 'deposit'"
-      />
-      <OptionCard
-        icon="fa-solid fa-circle-check"
-        :title="t('booking.payment.full')"
-        :subtitle="t('booking.payment.fullSub')"
-        :price="money(res.pricing.total)"
-        :selected="booking.payMode === 'full'"
-        @select="booking.payMode = 'full'"
-      />
-    </div>
+    <PaymentSummaryCard :amount-now="amount" :mode="booking.payMode" :pct="pct" />
 
     <Transition name="rise" mode="out-in">
       <div v-if="!enabled" key="soon" class="pay__soon">
@@ -84,28 +75,34 @@ function onWhatsapp() {
         @cancel="paying = false"
       />
 
-      <div v-else key="cta" class="pay__cta">
-        <button type="button" class="btn btn--primary btn--lg btn--block btn--shine" @click="pay">
-          <i class="fa-solid fa-lock"></i>{{ t('booking.payment.pay', { amount: money(amount, true) }) }}
-        </button>
-        <p class="pay__secure">
-          <span><i class="fa-solid fa-shield-halved"></i>{{ t('booking.payment.secure') }}</span>
-          <span class="pay__logos" aria-hidden="true">
-            <i class="fa-brands fa-cc-visa"></i><i class="fa-brands fa-cc-mastercard"></i>
-          </span>
-        </p>
-      </div>
+      <PaymentOptions
+        v-else
+        key="options"
+        :total="total"
+        :deposit="deposit"
+        :balance="balance"
+        :pct="pct"
+        :can-deposit="canDeposit"
+        :wa-link="waLink"
+        @pay="pay"
+        @whatsapp="onWhatsapp"
+      />
     </Transition>
+
+    <p class="pay__secure">
+      <span><i class="fa-solid fa-shield-halved"></i>{{ t('booking.payment.secure') }}</span>
+      <span class="pay__logos" aria-hidden="true">
+        <i class="fa-brands fa-cc-visa"></i><i class="fa-brands fa-cc-mastercard"></i>
+      </span>
+    </p>
+
+    <PaymentNotIncluded />
   </div>
 </template>
 
 <style scoped lang="scss">
 .pay {
   @include flex(column, stretch, flex-start, 1.25rem);
-
-  &__options {
-    @include flex(column, stretch, flex-start, 0.75rem);
-  }
 
   &__soon {
     @include flex(column, center, flex-start, 0.75rem);
@@ -122,28 +119,23 @@ function onWhatsapp() {
     p {
       font-size: $text-sm;
       color: $ink-soft;
-      max-width: 36ch;
-      margin-bottom: 0.4rem;
     }
   }
 
   &__soon-icon {
-    width: 58px;
-    height: 58px;
+    @include flex(row, center, center);
+    width: 54px;
+    height: 54px;
     border-radius: 50%;
     background: $blue-soft;
     color: $blue;
-    font-size: 1.4rem;
-    @include flex(row, center, center);
-  }
-
-  &__cta {
-    @include flex(column, stretch, flex-start, 0.75rem);
+    font-size: 1.3rem;
   }
 
   &__secure {
-    @include flex(row, center, space-between, 0.75rem);
+    @include flex(row, center, space-between, 0.6rem);
     font-size: $text-xs;
+    font-weight: 600;
     color: $ink-muted;
 
     i {
@@ -153,10 +145,13 @@ function onWhatsapp() {
   }
 
   &__logos {
-    font-size: 1.7rem;
+    @include flex(row, center, flex-end, 0.4rem);
+    font-size: 1.6rem;
+    color: $navy;
 
     i {
-      color: $navy;
+      margin: 0;
+      color: inherit;
     }
   }
 }

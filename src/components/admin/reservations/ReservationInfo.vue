@@ -59,6 +59,14 @@ const details = computed(() =>
       value: props.r.extras?.map((e) => `${extraName(e.code)} ×${e.quantity}`).join(', '),
     },
     { label: 'Dirección de entrega', value: props.r.pickupAddress },
+    {
+      label: 'Facturación',
+      value:
+        props.r.billing?.type === 'invoice'
+          ? `Factura a ${props.r.billing.name} · ${props.r.billing.idNumber}${props.r.billing.address ? ` · ${props.r.billing.address}` : ''}`
+          : 'Consumidor final (simplificada)',
+    },
+    { label: 'Por cotizar', value: props.r.pricing?.pendingItems?.join('. ') },
     { label: 'Idioma', value: languages[props.r.language] },
     {
       label: 'Canal',
@@ -113,7 +121,7 @@ const details = computed(() =>
       <div class="rinfo__cust-text">
         <strong>{{ customer?.name || 'Cliente' }}</strong>
         <small>{{
-          [customer?.documentNumber, customer?.phone, customer?.email].filter(Boolean).join(' · ')
+          [customer?.documentNumber || 'Documento por completar', customer?.phone, customer?.email].filter(Boolean).join(' · ')
         }}</small>
       </div>
       <RouterLink

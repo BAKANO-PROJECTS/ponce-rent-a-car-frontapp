@@ -4,8 +4,9 @@ import { useRoute } from 'vue-router'
 import { useI18n } from '@/i18n'
 import BrandLogo from '@/components/brand/BrandLogo.vue'
 import LangSwitch from './LangSwitch.vue'
+import NavDropdown from './NavDropdown.vue'
 import TheMobileMenu from './TheMobileMenu.vue'
-import { desktopKeys, linkByKey } from './navLinks'
+import { desktopEntries, isGroup } from './navLinks'
 import { useMobileMenu } from '@/composables/useMobileMenu'
 
 /**
@@ -24,7 +25,6 @@ const menu = useMobileMenu()
 const scrolled = ref(false)
 const overHero = computed(() => route.name === 'Home' && !props.minimal)
 const solid = computed(() => !overHero.value || scrolled.value || menu.open.value)
-const links = computed(() => desktopKeys.map(linkByKey))
 
 function onScroll() {
   scrolled.value = window.scrollY > 16
@@ -37,7 +37,10 @@ onMounted(() => {
 onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 
 // Navegar siempre cierra el menú
-watch(() => route.fullPath, () => menu.close())
+watch(
+  () => route.fullPath,
+  () => menu.close(),
+)
 </script>
 
 <template>
@@ -45,12 +48,18 @@ watch(() => route.fullPath, () => menu.close())
     <div class="header__inner">
       <RouterLink to="/" class="header__brand" :aria-label="t('common.nav.home')">
         <BrandLogo variant="light" />
+        <span v-if="!minimal" class="header__seal">
+          <i class="fa-solid fa-certificate" aria-hidden="true"></i>{{ t('common.nav.seal') }}
+        </span>
       </RouterLink>
 
       <nav v-if="!minimal" class="header__nav" :aria-label="t('common.nav.menu')">
-        <RouterLink v-for="link in links" :key="link.key" :to="link.to" class="header__link">
-          {{ t(`common.nav.${link.key}`) }}
-        </RouterLink>
+        <template v-for="entry in desktopEntries" :key="entry.key">
+          <NavDropdown v-if="isGroup(entry)" :group="entry" />
+          <RouterLink v-else :to="entry.to" class="header__link">{{
+            t(`common.nav.${entry.key}`)
+          }}</RouterLink>
+        </template>
       </nav>
 
       <div class="header__actions">
@@ -129,17 +138,38 @@ watch(() => route.fullPath, () => menu.close())
 
   &__brand {
     flex: 0 0 auto;
-    height: 34px;
+    @include flex(column, flex-start, center, 0.15rem);
     border-radius: 6px;
     transition: transform 0.3s $ease;
     @include focus-ring($accent);
+
+    :deep(.logo) {
+      height: 30px;
+    }
 
     &:active {
       transform: scale(0.96);
     }
 
     @include from('md') {
-      height: 38px;
+      :deep(.logo) {
+        height: 34px;
+      }
+    }
+  }
+
+  // Micro-sello "100% ecuatoriana": chiquito, debajo del logo, sin robar protagonismo
+  &__seal {
+    @include flex(row, center, flex-start, 0.3rem);
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: $accent;
+    white-space: nowrap;
+
+    i {
+      font-size: 0.55rem;
     }
   }
 
@@ -226,9 +256,13 @@ watch(() => route.fullPath, () => menu.close())
     }
   }
 
-  // Hamburguesa que se convierte en X
+  // Hamburguesa que se convierte en X. En escritorio ancho la barra ya lo muestra todo.
   &__burger {
     @include flex(column, center, center, 4px);
+
+    @include from('lg') {
+      display: none;
+    }
 
     span {
       display: block;

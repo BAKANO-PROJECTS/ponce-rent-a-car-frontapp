@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import I18nField from '../I18nField.vue'
 import MoneyInput from '../MoneyInput.vue'
 import ImageUpload from '../ImageUpload.vue'
@@ -7,7 +8,7 @@ import ListEditor from '../ListEditor.vue'
 import ToggleSwitch from '../ToggleSwitch.vue'
 import FormRow from '../FormRow.vue'
 import { emptyI18n } from '@/composables/admin/helpers'
-import type { Category, I18nText } from '@/types'
+import type { Category, I18nText, MileageRules } from '@/types'
 
 const form = defineModel<Partial<Category>>({ required: true })
 
@@ -15,6 +16,17 @@ function ensureSeo() {
   if (!form.value.seo) form.value.seo = { title: emptyI18n(), description: emptyI18n(), ogImage: '' }
   return form.value.seo
 }
+
+// Kilometraje propio: null = usar la configuración general de Tarifas.
+const ownMileage = computed({
+  get: () => Boolean(form.value.mileage),
+  set: (on: boolean) => {
+    form.value.mileage = on
+      ? { limitedKmPerDay: 150, extraKmPrice: 25, unlimitedPricePerDay: 0, limitedDiscountPerDay: 0, ...(form.value.mileage || {}) }
+      : null
+  },
+})
+const mileage = computed(() => form.value.mileage as MileageRules | null)
 </script>
 
 <template>
@@ -31,11 +43,25 @@ function ensureSeo() {
 
     <FormRow>
       <MoneyInput v-model="form.pricePerDay" label="Precio por día" suffix="/ día" />
+      <MoneyInput v-model="form.guarantee" label="Garantía de la categoría" hint="$0 = usar la garantía general de Tarifas. Se gestiona al retirar, no se cobra online." />
       <div>
         <label for="cat-models">Modelos de ejemplo</label>
         <input id="cat-models" v-model="form.exampleModels" type="text" placeholder="Chevrolet Tracker o similar" />
       </div>
     </FormRow>
+
+    <div class="cform__mileage">
+      <ToggleSwitch v-model="ownMileage" label="Kilometraje propio de esta categoría (si no, usa la configuración general)" />
+      <FormRow v-if="mileage" basis="150px">
+        <div>
+          <label for="cat-km">Km incluidos por día (limitado)</label>
+          <input id="cat-km" v-model.number="mileage.limitedKmPerDay" type="number" min="0" />
+        </div>
+        <MoneyInput v-model="mileage.extraKmPrice" label="Precio por km adicional" />
+        <MoneyInput v-model="mileage.limitedDiscountPerDay" label="Ahorro por elegir limitado" suffix="/ día" />
+        <MoneyInput v-model="mileage.unlimitedPricePerDay" label="Recargo del ilimitado" suffix="/ día" hint="$0 = incluido en el precio." />
+      </FormRow>
+    </div>
 
     <FormRow basis="120px">
       <div>
@@ -89,6 +115,12 @@ function ensureSeo() {
   &__toggles {
     @include flex(row, center, flex-start, 1.4rem);
     flex-wrap: wrap;
+  }
+
+  &__mileage {
+    @include card;
+    padding: 0.9rem 1rem;
+    @include flex(column, stretch, flex-start, 0.9rem);
   }
 
   &__seo {

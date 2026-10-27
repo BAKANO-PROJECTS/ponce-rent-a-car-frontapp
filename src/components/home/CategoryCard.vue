@@ -1,11 +1,22 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from '@/i18n'
 import { money } from '@/utils/format'
 import type { Category } from '@/types'
 
-/** Tarjeta de categoría: foto, capacidad y "Desde $X/día". Lleva a la Ruta B ya filtrada. */
-defineProps<{ category: Category }>()
+/** Tarjeta de categoría: foto, specs y "Desde $X/día". Lleva a la Ruta B ya filtrada. */
+const props = defineProps<{ category: Category }>()
 const { t, tx } = useI18n()
+
+// Solo lo que ayuda a decidir: cupos, maletas, caja y aire. El resto está en la ficha.
+const specs = computed(() => {
+  const c = props.category
+  const out = [{ icon: 'fa-solid fa-user-group', label: t('home.categories.passengers', { n: c.passengers }) }]
+  if (c.luggage) out.push({ icon: 'fa-solid fa-suitcase-rolling', label: t('home.categories.luggage', { n: c.luggage }) })
+  out.push({ icon: 'fa-solid fa-gears', label: t(`home.categories.${c.transmission}`) })
+  if (c.airConditioning) out.push({ icon: 'fa-solid fa-snowflake', label: t('home.categories.ac') })
+  return out
+})
 </script>
 
 <template>
@@ -18,10 +29,7 @@ const { t, tx } = useI18n()
       <h3 class="cat__name">{{ tx(category.name) }}</h3>
       <p v-if="tx(category.tagline)" class="cat__tagline">{{ tx(category.tagline) }}</p>
       <ul class="cat__meta">
-        <li><i class="fa-solid fa-user-group"></i>{{ t('home.categories.passengers', { n: category.passengers }) }}</li>
-        <li v-if="category.luggage">
-          <i class="fa-solid fa-suitcase-rolling"></i>{{ t('home.categories.luggage', { n: category.luggage }) }}
-        </li>
+        <li v-for="s in specs" :key="s.icon"><i :class="s.icon"></i>{{ s.label }}</li>
       </ul>
       <div class="cat__foot">
         <p class="cat__price">
@@ -109,9 +117,9 @@ const { t, tx } = useI18n()
 
   &__meta {
     list-style: none;
-    @include flex(row, center, flex-start, 0.4rem 0.9rem);
+    @include flex(row, center, flex-start, 0.4rem 0.85rem);
     flex-wrap: wrap;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 600;
     color: $ink-muted;
 
