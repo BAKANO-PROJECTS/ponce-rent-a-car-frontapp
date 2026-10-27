@@ -34,6 +34,8 @@ const routes: Array<RouteRecordRaw> = [
   },
   {
     path: '/pago/respuesta',
+    // URL de respuesta registrada en Payphone Developer: misma vista, mismos query params.
+    alias: '/pay-response',
     name: 'PaymentResponse',
     component: () => import('@/views/PaymentResponseView.vue'),
     meta: { focus: true, noindex: true },
