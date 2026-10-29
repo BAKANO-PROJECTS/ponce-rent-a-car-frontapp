@@ -13,9 +13,11 @@ const open = ref(false)
 
 const title = computed(() => tx(props.promo.title))
 const isExternal = computed(() => /^https?:\/\//.test(props.promo.ctaUrl))
-// Sin URL propia, la promo lleva a reservar con su categoría ya elegida.
+// Reservar desde una promo lleva su slug (?promo=): el backend aplica el
+// descuento al cotizar. Otro enlace interno (p. ej. Ayúdame a elegir) va tal cual.
 const internalTo = computed(() => {
-  if (props.promo.ctaUrl && !isExternal.value) return props.promo.ctaUrl
+  const url = props.promo.ctaUrl
+  if (url && !isExternal.value && !url.startsWith('/reservar')) return url
   const query: Record<string, string> = { promo: props.promo.slug }
   if (props.promo.categorySlug) query.categoria = props.promo.categorySlug
   return { path: '/reservar', query }

@@ -19,7 +19,7 @@ import StepDocuments from '@/components/booking/StepDocuments.vue'
 import StepReview from '@/components/booking/StepReview.vue'
 import StepContract from '@/components/booking/StepContract.vue'
 import StepPayment from '@/components/booking/StepPayment.vue'
-import { booking } from '@/composables/booking/useBookingState'
+import { booking, openCategory } from '@/composables/booking/useBookingState'
 import { startQuoteWatcher } from '@/composables/booking/useQuote'
 import { useBookingFlow, creating } from '@/composables/booking/useBookingFlow'
 import { direction, TOTAL_STEPS, type StepKey } from '@/composables/booking/useBookingSteps'
@@ -68,13 +68,23 @@ function next() {
   onContinue()
 }
 
+// ?categoria=suv (flota, inicio, ficha) abre esa categoría en el paso 1 con
+// sus modelos a la vista; el cliente elige el modelo o la categoría entera.
+// Va en el setup y no en onMounted: el paso se monta antes que esta vista.
+const slug = typeof route.query.categoria === 'string' ? route.query.categoria : ''
+if (slug) openCategory.value = slug
+
 onMounted(async () => {
   catalog.load()
   startQuoteWatcher()
   track('route_b_start', { step: step.value })
 
-  // Desde la ficha de un vehículo: ?categoria=suv ya elige y salta a las fechas.
-  const slug = typeof route.query.categoria === 'string' ? route.query.categoria : ''
+  // ?promo=slug (desde /promociones): el backend aplica el descuento al cotizar.
+  const promo = typeof route.query.promo === 'string' ? route.query.promo.trim().toLowerCase() : ''
+  if (promo && booking.promoCode !== promo) {
+    booking.promoCode = promo
+    booking.reservation = null
+  }
   // Desde /vehiculos con fechas: ?retiro=YYYY-MM-DD&devolucion=YYYY-MM-DD precargan el paso 2
   // (StepDates corrige lo que quede fuera de la ventana al montarse).
   const ymd = (v: unknown) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '')
@@ -85,13 +95,10 @@ onMounted(async () => {
     booking.pickupDate = from
     booking.returnDate = to
   }
-  if (slug) {
-    if (booking.categorySlug !== slug) booking.reservation = null
-    booking.categorySlug = slug
-    track('category_select', { category: slug, source: 'link' })
-    const { categoria: _drop, retiro: _from, devolucion: _to, ...rest } = route.query
-    void [_drop, _from, _to]
-    await router.replace({ path: '/reservar', query: { ...rest, paso: step.value > 2 ? String(step.value) : '2' } })
+  if (slug || promo) {
+    const { categoria: _drop, retiro: _from, devolucion: _to, promo: _promo, ...rest } = route.query
+    void [_drop, _from, _to, _promo]
+    await router.replace({ path: '/reservar', query: { ...rest, ...(slug ? { paso: '1' } : {}) } })
   }
 
   if (booking.reservation) await syncReservation()

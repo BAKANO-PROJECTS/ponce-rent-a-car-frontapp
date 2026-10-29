@@ -9,6 +9,7 @@ import PaymentSummaryCard from './PaymentSummaryCard.vue'
 import PaymentOptions from './PaymentOptions.vue'
 import PaymentNotIncluded from './PaymentNotIncluded.vue'
 import PayphoneBox from './PayphoneBox.vue'
+import CardBrands from '@/components/brand/CardBrands.vue'
 
 /**
  * Paso 10: resumen transparente, dos opciones con PayPhone (total o el
@@ -91,9 +92,7 @@ function onWhatsapp() {
 
     <p class="pay__secure">
       <span><i class="fa-solid fa-shield-halved"></i>{{ t('booking.payment.secure') }}</span>
-      <span class="pay__logos" aria-hidden="true">
-        <i class="fa-brands fa-cc-visa"></i><i class="fa-brands fa-cc-mastercard"></i>
-      </span>
+      <CardBrands :amex="false" class="pay__logos" />
     </p>
 
     <PaymentNotIncluded />

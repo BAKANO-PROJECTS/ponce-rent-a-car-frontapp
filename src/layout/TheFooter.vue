@@ -3,6 +3,8 @@ import { useI18n } from '@/i18n'
 import { site } from '@/config/site'
 import { useConsent } from '@/composables/useConsent'
 import BrandLogo from '@/components/brand/BrandLogo.vue'
+import FlagEc from '@/components/brand/FlagEc.vue'
+import CardBrands from '@/components/brand/CardBrands.vue'
 import LangSwitch from './LangSwitch.vue'
 import FooterGroup from './FooterGroup.vue'
 import FooterContact from './FooterContact.vue'
@@ -30,11 +32,6 @@ const alliances = footerGroups.alliances.map((key) => ({
   text: `common.footer.${key}Text`,
 }))
 const legal = footerGroups.legal.map(linkByKey)
-const cards = [
-  { icon: 'fa-brands fa-cc-visa', label: 'Visa' },
-  { icon: 'fa-brands fa-cc-mastercard', label: 'Mastercard' },
-  { icon: 'fa-brands fa-cc-amex', label: 'American Express' },
-]
 const navLabel = (key: string) =>
   key === 'airport' ? t('common.nav.airportTerminal') : t(`common.nav.${key}`)
 </script>
@@ -46,10 +43,7 @@ const navLabel = (key: string) =>
         <RouterLink to="/" class="footer__logo" :aria-label="site.name">
           <BrandLogo variant="light" />
         </RouterLink>
-        <p class="footer__tagline">{{ t('common.footer.tagline') }}</p>
-        <p class="footer__seal">
-          <i class="fa-solid fa-certificate"></i>{{ t('common.footer.seal') }}
-        </p>
+        <p class="footer__seal"><FlagEc />{{ t('common.footer.seal') }}</p>
       </div>
 
       <FooterGroup v-for="g in groups" :id="g.id" :key="g.id" :title="t(g.title)">
@@ -81,9 +75,7 @@ const navLabel = (key: string) =>
           <i class="fa-solid fa-cookie-bite"></i>{{ t('common.footer.cookiePrefs') }}
         </button>
         <p class="footer__secure">
-          <span class="footer__cards" aria-hidden="true">
-            <i v-for="c in cards" :key="c.label" :class="c.icon" :title="c.label"></i>
-          </span>
+          <CardBrands />
           <span><i class="fa-solid fa-lock"></i>{{ t('common.footer.securePay') }}</span>
         </p>
       </FooterGroup>
@@ -137,6 +129,24 @@ const navLabel = (key: string) =>
       justify-content: space-between;
       gap: 2.5rem 2rem;
     }
+
+    // Escritorio en dos filas parejas: marca + contacto arriba y las cuatro
+    // columnas de enlaces abajo, todas del mismo ancho.
+    @include from('lg') {
+      gap: 2.25rem 2rem;
+
+      > :deep(.fcontact) {
+        order: 1;
+        flex: 1 1 calc(100% - 300px - 2rem);
+      }
+
+      > :deep(.fgroup) {
+        order: 2;
+        flex: 1 1 calc(25% - 1.5rem);
+        padding-top: 2rem;
+        border-top: 1px solid rgba($on-dark, 0.1);
+      }
+    }
   }
 
   &__brand {
@@ -149,21 +159,14 @@ const navLabel = (key: string) =>
     }
 
     @include from('lg') {
-      flex: 1.1 1 0;
-      max-width: 260px;
+      flex: 0 0 300px;
+      gap: 0.9rem;
     }
   }
 
   &__logo {
     height: 44px;
     @include focus-ring($accent);
-  }
-
-  &__tagline {
-    font-family: $font-principal;
-    font-style: italic;
-    font-weight: 600;
-    color: $on-dark-soft;
   }
 
   &__seal {
@@ -181,6 +184,11 @@ const navLabel = (key: string) =>
     width: 100%;
     height: 0;
     scroll-margin-top: calc(var(--header-h) + 1rem);
+
+    // En escritorio el salto de línea lo dan las columnas: el ancla va al final
+    @include from('lg') {
+      order: 3;
+    }
   }
 
   &__link--two {
@@ -220,12 +228,6 @@ const navLabel = (key: string) =>
     > span:last-child i {
       color: $accent;
     }
-  }
-
-  &__cards {
-    @include flex(row, center, flex-start, 0.45rem);
-    font-size: 1.7rem;
-    color: $on-dark;
   }
 
   &__bottom {

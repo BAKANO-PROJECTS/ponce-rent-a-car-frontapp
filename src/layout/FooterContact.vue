@@ -106,8 +106,16 @@ void locale
     flex: 1 1 220px;
   }
 
+  // Escritorio: ocupa la fila de arriba junto a la marca, en dos columnas
+  // (canales a la izquierda, horarios y redes a la derecha).
   @include from('lg') {
-    flex: 1.3 1 0;
+    display: block;
+    columns: 2;
+    column-gap: 2.5rem;
+
+    > * {
+      break-inside: avoid;
+    }
   }
 
   &__title {
@@ -118,6 +126,10 @@ void locale
     text-transform: uppercase;
     color: $accent;
     margin-bottom: 0.6rem;
+
+    @include from('lg') {
+      column-span: all;
+    }
   }
 
   &__row {

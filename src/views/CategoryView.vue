@@ -87,7 +87,7 @@ usePageSeo({
 
         <section class="cat__section" aria-labelledby="cat-reqs">
           <h2 id="cat-reqs" v-reveal class="cat__h2">{{ t('content.requirements.title') }}</h2>
-          <RequirementsList />
+          <RequirementsList :guarantee="category.guarantee" />
         </section>
       </template>
 

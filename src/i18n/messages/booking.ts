@@ -134,11 +134,11 @@ const es = {
     title: 'Datos de facturación',
     final: {
       title: 'Facturación simplificada automática (Consumidor final)',
-      note: 'Al procesar tu reserva de forma simplificada, el sistema te aplica un descuento por eficiencia operativa: mantienes el precio que viste desde el paso 1.',
+      note: 'Al procesar tu reserva de forma simplificada, el sistema te aplica un descuento por eficiencia operativa.',
     },
     invoice: {
       title: 'Factura con datos (RUC / Cédula)',
-      note: 'Selecciona esta opción si necesitas registrar el gasto a nombre de un profesional independiente, persona natural con RUC o empresa. Se suma el IVA 15%.',
+      note: 'Selecciona esta opción si necesitas registrar el gasto a nombre de un profesional independiente, persona natural con RUC o empresa.',
     },
     name: 'Razón social o nombre',
     namePh: 'Como debe salir en la factura',
@@ -239,7 +239,7 @@ const es = {
     vehicle: 'Vehículo',
     dates: 'Fechas',
     subtotal: 'Subtotal alquiler',
-    tax: 'IVA 15%',
+    tax: 'IVA',
     coversFull: 'Lo que cubre la reserva hoy (total)',
     coversPct: 'Lo que cubre la reserva hoy ({pct}%)',
     coversDeposit: 'Lo que cubre la reserva hoy',
@@ -249,7 +249,9 @@ const es = {
     opt2: 'Opción 2 · Reservar con el {pct}% (asegurar vehículo)',
     payDeposit: 'Reservar hoy con el {pct}% ({amount})',
     payDepositSub: 'Asegura la disponibilidad de tu auto pagando hoy solo el {pct}%. El saldo restante ({balance}) + tarifa de entrega u hotel se liquida al recibir el vehículo.',
-    opt3: 'Preferiría coordinar todo y pagar al retirar por WhatsApp',
+    opt3Label: 'Opción 3 · Coordinar por WhatsApp',
+    opt3: 'Prefiero coordinar y pagar al retirar',
+    opt3Sub: 'Un asesor te escribe por WhatsApp con tu código de reserva y acuerdan juntos la entrega y el pago al retirar el vehículo.',
     notIncludedTitle: 'Valores no incluidos en la reserva en línea (ajustes o gestiones al retirar / devolver)',
     notIncluded: {
       guarantee: {
@@ -539,11 +541,11 @@ const en: typeof es = {
     title: 'Billing details',
     final: {
       title: 'Automatic simplified invoice (final consumer)',
-      note: 'When your booking is processed as simplified, the system applies an operational-efficiency discount: you keep the price you saw from step 1.',
+      note: 'When your booking is processed as simplified, the system applies an operational-efficiency discount.',
     },
     invoice: {
       title: 'Invoice with tax details (RUC / ID)',
-      note: 'Choose this if you need the expense registered to a freelancer, an individual with RUC or a company. 15% VAT is added.',
+      note: 'Choose this if you need the expense registered to a freelancer, an individual with RUC or a company.',
     },
     name: 'Company or full name',
     namePh: 'As it should appear on the invoice',
@@ -644,7 +646,7 @@ const en: typeof es = {
     vehicle: 'Vehicle',
     dates: 'Dates',
     subtotal: 'Rental subtotal',
-    tax: 'VAT 15%',
+    tax: 'VAT',
     coversFull: 'What your booking covers today (total)',
     coversPct: 'What your booking covers today ({pct}%)',
     coversDeposit: 'What your booking covers today',
@@ -654,7 +656,9 @@ const en: typeof es = {
     opt2: 'Option 2 · Book with {pct}% (secure the vehicle)',
     payDeposit: 'Book today with {pct}% ({amount})',
     payDepositSub: 'Secure your car by paying only {pct}% today. The remaining balance ({balance}) plus any delivery or hotel fee is settled when you receive the vehicle.',
-    opt3: "I'd rather arrange everything and pay at pickup via WhatsApp",
+    opt3Label: 'Option 3 · Arrange via WhatsApp',
+    opt3: "I'd rather arrange and pay at pickup",
+    opt3Sub: 'An agent chats with you on WhatsApp using your booking code to agree on delivery and payment at pickup.',
     notIncludedTitle: 'Not included in the online booking (adjustments or handling at pickup / return)',
     notIncluded: {
       guarantee: {

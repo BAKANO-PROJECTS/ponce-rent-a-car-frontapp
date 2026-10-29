@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from '@/i18n'
 import { useCatalogStore } from '@/stores/catalog'
 import { track } from '@/composables/useAnalytics'
-import { booking } from '@/composables/booking/useBookingState'
+import { booking, openCategory } from '@/composables/booking/useBookingState'
 import CategoryAccordion from './CategoryAccordion.vue'
 import type { Category, CategoryUnit } from '@/types'
 
@@ -16,7 +16,32 @@ const emit = defineEmits<{ picked: [] }>()
 const { t } = useI18n()
 const catalog = useCatalogStore()
 
-const open = ref(booking.categorySlug)
+// Llegando por enlace se abre esa categoría (sin elegirla); si no, la ya elegida.
+const open = ref(openCategory.value || booking.categorySlug)
+const linked = openCategory.value
+openCategory.value = ''
+
+async function scrollToLinked() {
+  await nextTick()
+  // Después de que la vista limpie la URL (router.replace) y termine la entrada del paso.
+  await new Promise((r) => setTimeout(r, 400))
+  document.getElementById(`cat-${linked}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+// El catálogo puede llegar después del montaje: se baja cuando la tarjeta exista.
+onMounted(() => {
+  if (!linked) return
+  if (catalog.categories.length) scrollToLinked()
+  else {
+    const stop = watch(
+      () => catalog.categories.length,
+      (n) => {
+        if (!n) return
+        stop()
+        scrollToLinked()
+      },
+    )
+  }
+})
 watch(
   () => booking.categorySlug,
   (slug) => {

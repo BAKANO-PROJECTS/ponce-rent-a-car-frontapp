@@ -29,11 +29,20 @@ const { t } = useI18n()
       <p class="popts__sub">{{ t('booking.payment.payDepositSub', { pct, balance: money(balance, true) }) }}</p>
     </article>
 
-    <p class="popts__alt">
-      <a :href="waLink" target="_blank" rel="noopener" @click="emit('whatsapp')">
+    <!-- Victor pidió enmarcarla como las otras: es una opción real, no un enlace al pie -->
+    <article class="popts__opt popts__opt--wa">
+      <p class="popts__label"><span class="popts__dot popts__dot--green"></span>{{ t('booking.payment.opt3Label') }}</p>
+      <a
+        :href="waLink"
+        target="_blank"
+        rel="noopener"
+        class="btn btn--whatsapp btn--lg btn--block"
+        @click="emit('whatsapp')"
+      >
         <i class="fa-brands fa-whatsapp"></i>{{ t('booking.payment.opt3') }}
       </a>
-    </p>
+      <p class="popts__sub">{{ t('booking.payment.opt3Sub') }}</p>
+    </article>
   </div>
 </template>
 
@@ -50,6 +59,11 @@ const { t } = useI18n()
 
     &--full {
       border-color: rgba($accent-deep, 0.5);
+    }
+
+    &--wa {
+      border-color: rgba($whatsapp, 0.45);
+      background: rgba($whatsapp, 0.06);
     }
   }
 
@@ -74,30 +88,16 @@ const { t } = useI18n()
     &--yellow {
       background: $accent;
     }
+
+    &--green {
+      background: $whatsapp;
+    }
   }
 
   &__sub {
     font-size: $text-xs;
     line-height: 1.5;
     color: $ink-soft;
-  }
-
-  &__alt {
-    text-align: center;
-    font-size: $text-sm;
-
-    a {
-      @include flex(row, center, center, 0.45rem);
-      min-height: $tap;
-      font-weight: 700;
-      color: $ink-soft;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-
-      i {
-        color: $whatsapp;
-      }
-    }
   }
 }
 </style>

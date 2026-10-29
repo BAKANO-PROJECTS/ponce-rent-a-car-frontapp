@@ -8,7 +8,7 @@ export const site = {
   slogan: { es: 'Tu camino, tu elección', en: 'Your road, your choice' },
   url: 'https://poncesrentacar.com.ec',
   // Respaldo cuando el panel no tiene correo cargado (business.email vacío).
-  email: 'info@poncesrentacar.com.ec',
+  email: 'reservas@poncesrentacar.com.ec',
   // Solo dígitos con código de país
   whatsapp: '593998119853',
   phone: '+593998119853',

@@ -12,13 +12,13 @@ const es = {
       'Alquiler de autos en Guayaquil con entrega en aeropuerto y hotel. Reserva en línea o con la ayuda de un asesor en minutos.',
   },
   hero: {
-    eyebrow: 'Renta de autos · Guayaquil',
-    title: 'Tu próximo vehículo en minutos',
-    subtitle: 'Alquiler de autos en Guayaquil. Entrega inmediata en el aeropuerto y hotel.',
+    eyebrow: 'Alquiler de autos en Guayaquil',
+    title: 'Tu próximo auto, listo en minutos.',
+    subtitle: 'Muévete por Guayaquil con libertad. Entrega en el aeropuerto o en tu hotel.',
     trust: {
-      lines: 'Cero filas',
-      bilingual: 'Atención ES / EN',
-      clear: 'Sin sorpresas',
+      lines: 'Sin filas',
+      personal: 'Atención personalizada',
+      bilingual: 'Servicio inglés/español',
     },
     scroll: 'Descubre más',
   },
@@ -27,12 +27,12 @@ const es = {
     a: {
       tag: 'Con asesor',
       title: 'Ayúdame a elegir',
-      text: 'Flujo de 3 preguntas rápidas.',
+      text: 'Encuentra el auto ideal para ti.',
     },
     b: {
       tag: 'En línea',
-      title: 'Reservar directamente',
-      text: 'Ver flota y disponibilidad.',
+      title: 'Reserva online',
+      text: 'Consulta disponibilidad.',
     },
   },
   categories: {
@@ -99,11 +99,11 @@ const es = {
     },
     c3: {
       title: 'Inspección digital compartida',
-      text: 'Fotos y video en tiempo real compartidos a tu WhatsApp al entregarte las llaves.',
+      text: 'Fotos y video en tiempo real compartidos contigo vía WhatsApp y/o correo.',
     },
     c4: {
       title: 'Liberación ágil de garantía',
-      text: 'Gestión de liberación inmediata al devolver el vehículo en las condiciones acordadas. El reflejo en cuenta depende del banco emisor; infracciones posteriores aplican según contrato.',
+      text: 'Gestión de liberación inmediata al devolver el vehículo en las condiciones acordadas.',
     },
   },
   community: {
@@ -186,13 +186,13 @@ const en: typeof es = {
       'Rent a car in Guayaquil with airport and hotel delivery. Book online or with the help of an agent in minutes.',
   },
   hero: {
-    eyebrow: 'Car rental · Guayaquil',
-    title: 'Your next car in minutes',
-    subtitle: 'Car rental in Guayaquil. Immediate delivery at the airport and your hotel.',
+    eyebrow: 'Car rental in Guayaquil',
+    title: 'Your next car, ready in minutes.',
+    subtitle: 'Get around Guayaquil freely. Delivered at the airport or your hotel.',
     trust: {
       lines: 'No lines',
-      bilingual: 'Service in EN / ES',
-      clear: 'No surprises',
+      personal: 'Personal service',
+      bilingual: 'English/Spanish service',
     },
     scroll: 'Discover more',
   },
@@ -201,12 +201,12 @@ const en: typeof es = {
     a: {
       tag: 'With an agent',
       title: 'Help me choose',
-      text: '3 quick questions.',
+      text: 'Find the right car for you.',
     },
     b: {
       tag: 'Online',
       title: 'Book online',
-      text: 'See the fleet and availability.',
+      text: 'Check availability.',
     },
   },
   categories: {
@@ -273,11 +273,11 @@ const en: typeof es = {
     },
     c3: {
       title: 'Shared digital inspection',
-      text: 'Real-time photos and video sent to your WhatsApp when you get the keys.',
+      text: 'Real-time photos and video shared with you via WhatsApp and/or email.',
     },
     c4: {
       title: 'Fast deposit release',
-      text: 'Immediate release when you return the vehicle in the agreed condition. Bank posting times depend on your issuer; later infractions apply per the contract.',
+      text: 'Immediate release when you return the vehicle in the agreed condition.',
     },
   },
   community: {

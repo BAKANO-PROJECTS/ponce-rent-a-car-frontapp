@@ -175,6 +175,17 @@ export interface Extra {
   order?: number
 }
 
+/** Cómo descuenta la promo en la cotización (lo aplica el backend). */
+export type PromoDiscountType = 'none' | 'percent' | 'fixed' | 'free_days' | 'free_delivery'
+
+export interface PromoDiscount {
+  type: PromoDiscountType
+  /** percent: 0–100 · fixed: centavos · free_days: días gratis por bloque. */
+  value: number
+  /** Días mínimos (y tamaño del bloque en free_days: 7x6 = 1 gratis cada 7). */
+  minDays: number
+}
+
 export interface Promotion {
   _id: string
   slug: string
@@ -186,6 +197,7 @@ export interface Promotion {
   ctaUrl: string
   image: string
   categorySlug: string
+  discount?: PromoDiscount
   startsAt: string | null
   endsAt: string | null
   isActive?: boolean

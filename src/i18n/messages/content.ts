@@ -50,6 +50,8 @@ const es = {
     cardText: 'Se bloquea un valor de garantía al retirar el vehículo y se libera al devolverlo.',
     cardAmount:
       'Garantía de {amount} bloqueada al retirar (no se cobra en línea) y liberada al devolver.',
+    cardFrom:
+      'Garantía desde {amount} según la categoría, bloqueada al retirar (no se cobra en línea) y liberada al devolver.',
   },
   mileage: {
     limited: 'Kilometraje incluido',
@@ -68,7 +70,7 @@ const es = {
     onRequest: 'Bajo consulta',
     chips: {
       airport: 'Entrega en aeropuerto',
-      km: 'Kilometraje incluido',
+      coverage: 'Cobertura incluida',
       support: 'Asesoría por WhatsApp',
     },
     helpTitle: '¿No sabes cuál elegir?',
@@ -96,7 +98,7 @@ const es = {
     seo: {
       title: 'Vehículos en renta en Guayaquil',
       description:
-        'Económicos, sedanes, SUV, camionetas, vans y autos de lujo en renta en Guayaquil. Precios por día, kilometraje incluido y entrega en aeropuerto.',
+        'Económicos, sedanes, SUV, camionetas, vans y autos de lujo en renta en Guayaquil. Precios por día, cobertura incluida y entrega en aeropuerto.',
       h1: 'Elige el vehículo para tu viaje',
       intro:
         'Categorías pensadas para cada plan: ciudad, familia, carretera o trabajo. Precio claro por día.',
@@ -136,7 +138,7 @@ const es = {
     seeAll: 'Ver todas las categorías',
     seoTitle: 'Renta de autos categoría {name} en Guayaquil',
     seoDescription:
-      'Renta un vehículo de la categoría {name} en Guayaquil desde {price} por día. Kilometraje incluido y entrega en aeropuerto.',
+      'Renta un vehículo de la categoría {name} en Guayaquil desde {price} por día. Cobertura incluida y entrega en aeropuerto.',
     seo: {
       title: 'Categoría de vehículo',
       description: 'Renta de vehículos en Guayaquil con entrega en aeropuerto.',
@@ -149,7 +151,7 @@ const es = {
     note: 'Reservas la categoría {name}: te entregamos esta unidad u otra equivalente de la misma categoría.',
     from: 'Desde',
     perDay: '/día',
-    priceNote: 'Precio de la categoría. Kilometraje incluido según el plan que elijas.',
+    priceNote: 'Precio de la categoría con cobertura incluida.',
     availableNow: 'Disponible hoy',
     onRequest: 'Disponibilidad según fechas',
     book: 'Reservar esta categoría',
@@ -390,7 +392,7 @@ const es = {
     reqTitle: 'Qué pedimos para sumar tu auto',
     reqs: {
       year: {
-        title: 'Autos del 2020 en adelante',
+        title: 'Autos del 2027 en adelante',
         text: 'Modelos recientes, en buen estado y con papeles al día.',
       },
       inspection: {
@@ -402,7 +404,7 @@ const es = {
         text: 'Integración a nuestro sistema de rastreo para cuidar tu inversión.',
       },
       insurance: {
-        title: 'Seguro comercial',
+        title: 'Seguro vigente',
         text: 'Póliza con cobertura para alquiler, gestionada contigo.',
       },
     },
@@ -743,7 +745,7 @@ const es = {
       seo: {
         title: 'Alquiler de SUV en Guayaquil',
         description:
-          'Renta una SUV en Guayaquil: espacio, comodidad y kilometraje incluido. Entrega en aeropuerto y hotel.',
+          'Renta una SUV en Guayaquil: espacio, comodidad y cobertura incluida. Entrega en aeropuerto y hotel.',
         h1: 'Alquiler de SUV en Guayaquil',
         intro: 'Espacio y comodidad para viajes en familia, carretera o playa.',
       },
@@ -866,6 +868,7 @@ const en: typeof es = {
     card: 'Credit card for the deposit',
     cardText: 'A security hold is placed at pickup and released when you return the vehicle.',
     cardAmount: '{amount} security hold at pickup (not charged online), released on return.',
+    cardFrom: 'Security hold from {amount} depending on the category, placed at pickup (not charged online) and released on return.',
   },
   mileage: {
     limited: 'Included mileage',
@@ -884,7 +887,7 @@ const en: typeof es = {
     onRequest: 'On request',
     chips: {
       airport: 'Airport delivery',
-      km: 'Mileage included',
+      coverage: 'Coverage included',
       support: 'WhatsApp support',
     },
     helpTitle: 'Not sure which one?',
@@ -911,7 +914,7 @@ const en: typeof es = {
     seo: {
       title: 'Rental vehicles in Guayaquil',
       description:
-        'Economy cars, sedans, SUVs, pickups, vans and luxury cars for rent in Guayaquil. Daily prices, mileage included and airport delivery.',
+        'Economy cars, sedans, SUVs, pickups, vans and luxury cars for rent in Guayaquil. Daily prices, coverage included and airport delivery.',
       h1: 'Choose the vehicle for your trip',
       intro: 'Categories for every plan: city, family, road trip or work. Clear daily pricing.',
     },
@@ -950,7 +953,7 @@ const en: typeof es = {
     seeAll: 'See all categories',
     seoTitle: '{name} rental in Guayaquil',
     seoDescription:
-      'Rent a vehicle from our {name} category in Guayaquil from {price} per day. Mileage included and airport delivery.',
+      'Rent a vehicle from our {name} category in Guayaquil from {price} per day. Coverage included and airport delivery.',
     seo: {
       title: 'Vehicle category',
       description: 'Car rental in Guayaquil with airport delivery.',
@@ -963,7 +966,7 @@ const en: typeof es = {
     note: 'You book the {name} category: we hand you this unit or an equivalent one from the same category.',
     from: 'From',
     perDay: '/day',
-    priceNote: 'Category price. Mileage included according to the plan you choose.',
+    priceNote: 'Category price with coverage included.',
     availableNow: 'Available today',
     onRequest: 'Availability depends on dates',
     book: 'Book this category',
@@ -1197,7 +1200,7 @@ const en: typeof es = {
     reqTitle: 'What we ask to add your car',
     reqs: {
       year: {
-        title: '2020 models or newer',
+        title: '2027 models or newer',
         text: 'Recent models in good condition with paperwork up to date.',
       },
       inspection: {
@@ -1209,7 +1212,7 @@ const en: typeof es = {
         text: 'Integration with our tracking system to protect your investment.',
       },
       insurance: {
-        title: 'Commercial insurance',
+        title: 'Valid insurance',
         text: 'A policy with rental coverage, arranged with you.',
       },
     },
@@ -1529,7 +1532,7 @@ const en: typeof es = {
       seo: {
         title: 'SUV rental in Guayaquil',
         description:
-          'Rent an SUV in Guayaquil: space, comfort and mileage included. Airport and hotel delivery.',
+          'Rent an SUV in Guayaquil: space, comfort and coverage included. Airport and hotel delivery.',
         h1: 'SUV rental in Guayaquil',
         intro: 'Space and comfort for family trips, road trips or the beach.',
       },

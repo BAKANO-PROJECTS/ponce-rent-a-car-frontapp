@@ -2,11 +2,26 @@
 import { computed } from 'vue'
 import { useI18n } from '@/i18n'
 import { money } from '@/utils/format'
-import { useBusiness } from '@/composables/content/useBusiness'
+import { useCatalogStore } from '@/stores/catalog'
 
-/** Requisitos para retirar el vehículo; la garantía sale de la configuración del panel. */
+/**
+ * Requisitos para retirar el vehículo. La garantía es por categoría: con
+ * `guarantee` se muestra ese valor; sin él, "desde" la más baja de la flota.
+ */
+const props = defineProps<{ guarantee?: number }>()
 const { t } = useI18n()
-const biz = useBusiness()
+const catalog = useCatalogStore()
+
+const minGuarantee = computed(() => {
+  const values = catalog.categories.map((c) => c.guarantee || 0).filter((v) => v > 0)
+  return values.length ? Math.min(...values) : 0
+})
+
+function guaranteeText() {
+  if (props.guarantee) return t('content.requirements.cardAmount', { amount: money(props.guarantee) })
+  if (minGuarantee.value) return t('content.requirements.cardFrom', { amount: money(minGuarantee.value) })
+  return t('content.requirements.cardText')
+}
 
 const items = computed(() => [
   {
@@ -22,9 +37,7 @@ const items = computed(() => [
   {
     icon: 'fa-solid fa-credit-card',
     title: t('content.requirements.card'),
-    text: biz.guaranteeAmount.value
-      ? t('content.requirements.cardAmount', { amount: money(biz.guaranteeAmount.value) })
-      : t('content.requirements.cardText'),
+    text: guaranteeText(),
   },
 ])
 </script>

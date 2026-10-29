@@ -59,7 +59,7 @@ const guarantee = computed(() => props.category.guarantee || 0)
 </script>
 
 <template>
-  <div class="acc" :class="{ 'acc--open': open, 'acc--on': selected, 'acc--off': soldOut }" :style="{ '--i': index }">
+  <div :id="`cat-${category.slug}`" class="acc" :class="{ 'acc--open': open, 'acc--on': selected, 'acc--off': soldOut }" :style="{ '--i': index }">
     <button
       type="button"
       class="acc__head"
@@ -127,6 +127,7 @@ const guarantee = computed(() => props.category.guarantee || 0)
   transition:
     border-color 0.25s ease,
     box-shadow 0.3s $ease;
+  scroll-margin-top: calc(var(--header-h) + 1rem);
 
   &--open,
   &--on {

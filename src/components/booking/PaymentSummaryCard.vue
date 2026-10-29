@@ -40,9 +40,9 @@ const nowLabel = computed(() =>
     <ul class="psum__rows">
       <li><i class="fa-solid fa-car-side"></i><span>{{ t('booking.payment.vehicle') }}</span><strong>{{ vehicle }}</strong></li>
       <li><i class="fa-regular fa-calendar"></i><span>{{ t('booking.payment.dates') }}</span><strong>{{ daysLabel }} · {{ dates }}</strong></li>
-      <li><i class="fa-solid fa-receipt"></i><span>{{ t('booking.payment.subtotal') }}</span><strong>{{ money(subtotal, true) }}</strong></li>
-      <li v-if="tax"><i class="fa-solid fa-file-invoice-dollar"></i><span>{{ t('booking.payment.tax') }}</span><strong>{{ money(tax, true) }}</strong></li>
-      <li class="psum__now"><i class="fa-solid fa-thumbtack"></i><span>{{ nowLabel }}</span><strong>{{ money(amountNow, true) }}</strong></li>
+      <li><i class="fa-solid fa-receipt"></i><span>{{ t('booking.payment.subtotal') }}</span><strong class="psum__amount">{{ money(subtotal, true) }}</strong></li>
+      <li v-if="tax"><i class="fa-solid fa-file-invoice-dollar"></i><span>{{ t('booking.payment.tax') }}</span><strong class="psum__amount">{{ money(tax, true) }}</strong></li>
+      <li class="psum__now"><i class="fa-solid fa-thumbtack"></i><span>{{ nowLabel }}</span><strong class="psum__amount">{{ money(amountNow, true) }}</strong></li>
     </ul>
   </section>
 </template>
@@ -79,16 +79,26 @@ const nowLabel = computed(() =>
         color: $blue;
       }
 
+      // La etiqueta puede partirse en dos líneas; el monto nunca. Antes la
+      // etiqueta no cedía y en Android el monto quedaba de una letra por línea.
       span {
-        flex: 0 0 auto;
+        flex: 0 1 auto;
+        min-width: 0;
       }
 
       strong {
-        flex: 1;
+        flex: 1 1 auto;
         text-align: right;
         color: $ink;
         font-variant-numeric: tabular-nums;
         overflow-wrap: anywhere;
+      }
+
+      .psum__amount {
+        flex: 0 0 auto;
+        margin-left: auto;
+        white-space: nowrap;
+        overflow-wrap: normal;
       }
     }
   }

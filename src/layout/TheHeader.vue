@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from '@/i18n'
 import BrandLogo from '@/components/brand/BrandLogo.vue'
+import FlagEc from '@/components/brand/FlagEc.vue'
 import LangSwitch from './LangSwitch.vue'
 import NavDropdown from './NavDropdown.vue'
 import TheMobileMenu from './TheMobileMenu.vue'
@@ -48,8 +49,8 @@ watch(
     <div class="header__inner">
       <RouterLink to="/" class="header__brand" :aria-label="t('common.nav.home')">
         <BrandLogo variant="light" />
-        <span v-if="!minimal" class="header__seal">
-          <i class="fa-solid fa-certificate" aria-hidden="true"></i>{{ t('common.nav.seal') }}
+        <span v-if="!minimal" class="header__seal" :title="t('common.nav.sealLabel')">
+          {{ t('common.nav.seal') }}<FlagEc />
         </span>
       </RouterLink>
 
@@ -158,19 +159,14 @@ watch(
     }
   }
 
-  // Micro-sello "100% ecuatoriana": chiquito, debajo del logo, sin robar protagonismo
+  // "100%" + bandera en círculo, debajo del logo, sin robar protagonismo
   &__seal {
-    @include flex(row, center, flex-start, 0.3rem);
-    font-size: 0.58rem;
+    @include flex(row, center, flex-start, 0.35rem);
+    font-size: 0.66rem;
     font-weight: 800;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    letter-spacing: 0.04em;
     color: $accent;
     white-space: nowrap;
-
-    i {
-      font-size: 0.55rem;
-    }
   }
 
   &__nav {

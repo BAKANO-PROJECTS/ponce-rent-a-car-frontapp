@@ -21,7 +21,7 @@ const only = computed(() => (filter.category ? [filter.category] : []))
 
 const chips = computed(() => [
   { icon: 'fa-solid fa-plane-arrival', label: t('content.fleet.chips.airport') },
-  { icon: 'fa-solid fa-road', label: t('content.fleet.chips.km') },
+  { icon: 'fa-solid fa-shield-halved', label: t('content.fleet.chips.coverage') },
   { icon: 'fa-solid fa-headset', label: t('content.fleet.chips.support') },
 ])
 

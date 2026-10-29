@@ -12,20 +12,19 @@ const { t } = useI18n()
 const root = ref<HTMLElement | null>(null)
 useHeroIntro(root)
 
-// SUV en movimiento por un malecón con palmeras al atardecer: la escena que
-// Victor pidió (auto moderno + ciudad costera). Foto de Trac Vu en Unsplash
-// (unsplash.com/photos/O3IKNNI0748), Unsplash License: uso comercial libre,
-// sin obligación de crédito. Servida desde /public en WebP; en móvil va un
-// recorte vertical centrado en el auto.
-const base = '/images/hero/guayaquil-malecon-suv'
+// SUV en el Malecón de Guayaquil al anochecer, con Las Peñas y el faro al
+// fondo: la referencia que mandó Victor, limpia de textos y sin el logo de la
+// marca del auto (él no trabaja con esa marca). Servida desde /public en WebP;
+// en móvil va un recorte vertical centrado en el frente del auto.
+const base = '/images/hero/guayaquil-malecon-noche'
 const landscape = [1280, 1920, 2560].map((w) => `${base}-${w}.webp ${w}w`).join(', ')
 const portrait = [720, 1080].map((w) => `${base}-portrait-${w}.webp ${w}w`).join(', ')
 
 const words = computed(() => t('home.hero.title').split(' '))
 const chips = computed(() => [
-  { icon: 'fa-solid fa-bolt', label: t('home.hero.trust.lines') },
-  { icon: 'fa-solid fa-language', label: t('home.hero.trust.bilingual') },
-  { icon: 'fa-solid fa-circle-check', label: t('home.hero.trust.clear') },
+  { icon: 'fa-solid fa-car-side', label: t('home.hero.trust.lines') },
+  { icon: 'fa-solid fa-user', label: t('home.hero.trust.personal') },
+  { icon: 'fa-solid fa-globe', label: t('home.hero.trust.bilingual') },
 ])
 </script>
 
@@ -35,7 +34,7 @@ const chips = computed(() => [
       <picture>
         <source media="(max-width: 767px)" type="image/webp" :srcset="portrait" sizes="100vw" />
         <source type="image/webp" :srcset="landscape" sizes="100vw" />
-        <img :src="`${base}-1920.webp`" alt="" width="1920" height="1277" fetchpriority="high" decoding="async" />
+        <img :src="`${base}-1920.webp`" alt="" width="1920" height="1072" fetchpriority="high" decoding="async" />
       </picture>
     </div>
     <div class="hero__veil" aria-hidden="true"></div>
@@ -110,12 +109,12 @@ const chips = computed(() => [
       margin-top: -7%;
       object-fit: cover;
       // Móvil: el auto queda entre el título y las tarjetas.
-      object-position: 50% 55%;
+      object-position: 50% 60%;
 
       @include from('lg') {
-        // Desktop: el texto va a la izquierda sobre las palmeras; el auto
-        // respira a la derecha, bajo las tarjetas.
-        object-position: 60% 50%;
+        // Desktop: el recorte sale del lado del río (izquierda) para que el
+        // auto entre completo a la derecha, como en la referencia de Victor.
+        object-position: 100% 55%;
       }
     }
   }
@@ -131,9 +130,9 @@ const chips = computed(() => [
 
     @include from('lg') {
       background:
-        radial-gradient(90% 80% at 90% 20%, rgba($accent, 0.12), transparent 55%),
-        linear-gradient(90deg, rgba($navy, 0.94) 0%, rgba($navy, 0.62) 50%, rgba($navy, 0.3) 100%),
-        linear-gradient(180deg, transparent 60%, $navy 100%);
+        // Más suave que antes: la foto de Victor debe verse viva a la derecha.
+        linear-gradient(90deg, rgba($navy, 0.9) 0%, rgba($navy, 0.55) 38%, rgba($navy, 0.08) 65%, transparent 100%),
+        linear-gradient(180deg, rgba($navy, 0.35) 0%, transparent 25%, transparent 75%, rgba($navy, 0.85) 100%);
     }
   }
 
@@ -144,11 +143,12 @@ const chips = computed(() => [
     padding-top: calc(var(--header-h) + 1.25rem);
     padding-bottom: 1.25rem;
 
+    // Desktop: todo a la izquierda (texto y rutas) para que el auto se vea
+    // completo a la derecha, como en la referencia de Victor.
     @include from('lg') {
-      flex-direction: row;
-      align-items: flex-end;
-      gap: 3rem;
-      padding-bottom: 4.5rem;
+      justify-content: flex-end;
+      gap: 1.75rem;
+      padding-bottom: 4rem;
     }
   }
 
@@ -157,8 +157,8 @@ const chips = computed(() => [
     @include flex(column, flex-start, center, 0.85rem);
 
     @include from('lg') {
-      justify-content: flex-end;
-      max-width: 700px;
+      flex: 0 0 auto;
+      max-width: 780px;
     }
   }
 
@@ -177,7 +177,7 @@ const chips = computed(() => [
   }
 
   &__title {
-    @include display(clamp(2.15rem, 1.3rem + 4.4vw, 4.9rem), 900);
+    @include display(clamp(2.15rem, 1.3rem + 3.6vw, 4.1rem), 900);
     color: $surface;
   }
 
@@ -254,7 +254,7 @@ const chips = computed(() => [
 
     @include from('lg') {
       flex-direction: column;
-      flex: 0 0 480px;
+      width: 440px;
     }
   }
 

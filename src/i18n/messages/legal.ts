@@ -23,7 +23,7 @@ export interface LegalDoc {
 }
 
 const COMPANY = "Ponce's Rent a Car"
-const EMAIL = 'info@poncesrentacar.com.ec'
+const EMAIL = 'reservas@poncesrentacar.com.ec'
 const UPDATED = '2026-10-27'
 
 const es: Record<LegalKey, LegalDoc> = {

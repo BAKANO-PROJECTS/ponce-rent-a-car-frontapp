@@ -7,6 +7,7 @@ import I18nField from '../I18nField.vue'
 import ImageUpload from '../ImageUpload.vue'
 import ToggleSwitch from '../ToggleSwitch.vue'
 import FormRow from '../FormRow.vue'
+import MoneyInput from '../MoneyInput.vue'
 import { useCrud } from '@/composables/admin/useCrud'
 import { emptyI18n, es, shortDate } from '@/composables/admin/helpers'
 import type { Promotion } from '@/types'
@@ -21,6 +22,7 @@ const empty = (): Partial<Promotion> => ({
   ctaUrl: '/reservar',
   image: '',
   categorySlug: '',
+  discount: { type: 'none', value: 0, minDays: 1 },
   startsAt: '',
   endsAt: '',
   isActive: true,
@@ -31,7 +33,13 @@ const empty = (): Partial<Promotion> => ({
 const crud = reactive(
   useCrud<Promotion, Partial<Promotion>>('promotions', {
     empty,
-    toForm: (p) => ({ ...empty(), ...JSON.parse(JSON.stringify(p)), startsAt: p.startsAt?.slice(0, 10) || '', endsAt: p.endsAt?.slice(0, 10) || '' }),
+    toForm: (p) => ({
+      ...empty(),
+      ...JSON.parse(JSON.stringify(p)),
+      discount: { ...empty().discount!, ...p.discount },
+      startsAt: p.startsAt?.slice(0, 10) || '',
+      endsAt: p.endsAt?.slice(0, 10) || '',
+    }),
     toBody: (f) => ({
       ...f,
       startsAt: f.startsAt ? `${f.startsAt}T00:00:00-05:00` : null,
@@ -106,6 +114,32 @@ const expired = (p: Promotion) => Boolean(p.endsAt && new Date(p.endsAt).getTime
           <input id="pr-order" v-model.number="crud.form.order" type="number" />
         </div>
       </FormRow>
+      <!-- Lo que la promo descuenta al reservar con ella (el backend lo aplica en la cotización) -->
+      <FormRow>
+        <div>
+          <label for="pr-dtype">Descuento al reservar</label>
+          <select id="pr-dtype" v-model="crud.form.discount!.type">
+            <option value="none">Sin descuento (solo informativa)</option>
+            <option value="percent">Porcentaje del alquiler</option>
+            <option value="fixed">Monto fijo</option>
+            <option value="free_days">Días gratis (ej. 7x6)</option>
+            <option value="free_delivery">Entrega gratis</option>
+          </select>
+        </div>
+        <div v-if="crud.form.discount!.type === 'percent'">
+          <label for="pr-dpct">Porcentaje</label>
+          <input id="pr-dpct" v-model.number="crud.form.discount!.value" type="number" min="1" max="100" />
+        </div>
+        <MoneyInput v-else-if="crud.form.discount!.type === 'fixed'" v-model="crud.form.discount!.value" label="Monto" />
+        <div v-else-if="crud.form.discount!.type === 'free_days'">
+          <label for="pr-dfree">Días gratis por bloque</label>
+          <input id="pr-dfree" v-model.number="crud.form.discount!.value" type="number" min="1" />
+        </div>
+      </FormRow>
+      <div v-if="crud.form.discount!.type !== 'none'">
+        <label for="pr-dmin">{{ crud.form.discount!.type === 'free_days' ? 'Cada cuántos días (7 en un 7x6)' : 'Días mínimos de alquiler' }}</label>
+        <input id="pr-dmin" v-model.number="crud.form.discount!.minDays" type="number" min="1" />
+      </div>
       <ImageUpload :model-value="crud.form.image || ''" label="Imagen" @update:model-value="(v) => (crud.form.image = v)" />
       <ToggleSwitch v-model="crud.form.isActive" label="Activa" />
     </template>

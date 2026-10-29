@@ -1,4 +1,4 @@
-import { computed, reactive, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { toGuayaquilIso } from '@/utils/format'
 import type {
   BillingInput,
@@ -59,6 +59,8 @@ export interface BookingState {
   /** Contrato aceptado en línea (paso Contrato). El checkout lo exige si así está configurado. */
   contractSigned: boolean
   payMode: 'deposit' | 'full'
+  /** Slug de la promo con la que entró (?promo=): el backend aplica su descuento. */
+  promoCode: string
 }
 
 function blankDriver(): DriverDraft {
@@ -91,6 +93,7 @@ function blank(): BookingState {
     documents: { license: false, identity: false },
     contractSigned: false,
     payMode: 'deposit',
+    promoCode: '',
   }
 }
 
@@ -111,6 +114,12 @@ function load(): BookingState {
 }
 
 export const booking = reactive<BookingState>(load())
+
+/**
+ * Categoría que llega por enlace (?categoria=) desde la flota o el inicio: el
+ * paso 1 la abre para mostrar sus modelos, pero no la elige por el cliente.
+ */
+export const openCategory = ref('')
 
 watch(
   booking,
@@ -159,6 +168,7 @@ export const quoteInput = computed<QuoteInput | null>(() => {
       .map(([code, quantity]) => ({ code, quantity })),
     // Con factura se suma el IVA: el total de la barra cambia en vivo.
     billing: { type: booking.billing.type },
+    ...(booking.promoCode ? { promoCode: booking.promoCode } : {}),
   }
 })
 
