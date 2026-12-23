@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { useI18n } from '@/i18n'
 import { useCatalogStore } from '@/stores/catalog'
 import { track } from '@/composables/useAnalytics'
@@ -15,6 +16,7 @@ import type { Category, CategoryUnit } from '@/types'
 const emit = defineEmits<{ picked: [] }>()
 const { t } = useI18n()
 const catalog = useCatalogStore()
+const route = useRoute()
 
 // Llegando por enlace se abre esa categoría (sin elegirla); si no, la ya elegida.
 const open = ref(openCategory.value || booking.categorySlug)
@@ -75,8 +77,14 @@ function pick(c: Category, unit: CategoryUnit | null) {
     </template>
 
     <div v-else-if="!catalog.categories.length" class="cats__empty">
-      <i class="fa-solid fa-car-burst"></i>
-      <p>{{ t('booking.category.empty') }}</p>
+      <i class="fa-solid fa-headset" aria-hidden="true"></i>
+      <p>{{ t(catalog.error ? 'booking.category.empty' : 'content.fleet.emptyText') }}</p>
+      <RouterLink
+        :to="{ path: '/ayudame-a-elegir', query: { lugar: route.query.lugar, categoria: linked || undefined } }"
+        class="btn btn--blue"
+      >
+        {{ t('common.actions.helpMeChoose') }}
+      </RouterLink>
       <button type="button" class="btn btn--ghost" @click="catalog.load(true)">{{ t('common.actions.retry') }}</button>
     </div>
 
@@ -93,7 +101,7 @@ function pick(c: Category, unit: CategoryUnit | null) {
       />
     </TransitionGroup>
 
-    <p class="cats__hint"><i class="fa-solid fa-circle-info"></i>{{ t('booking.category.hint') }}</p>
+    <p v-if="catalog.categories.length" class="cats__hint"><i class="fa-solid fa-circle-info"></i>{{ t('booking.category.hint') }}</p>
   </div>
 </template>
 
