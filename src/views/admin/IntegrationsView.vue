@@ -53,6 +53,34 @@ const checks = computed(() => [
     how: 'VITE_GA4_ID en la web.',
   },
   {
+    icon: 'fa-brands fa-google',
+    name: 'Google Tag Manager',
+    desc: 'Contenedor de etiquetas del sitio.',
+    ok: Boolean(site.analytics.gtm),
+    how: 'Configura VITE_GTM_ID. Publica una sola etiqueta de GA4.',
+  },
+  {
+    icon: 'fa-solid fa-chart-line',
+    name: 'GA4 · Servidor',
+    desc: 'Confirmaciones y cobros verificados con Measurement Protocol.',
+    ok: config.value?.ga4Server,
+    how: 'Se necesitan el ID de medición y el secreto del flujo web.',
+  },
+  {
+    icon: 'fa-brands fa-meta',
+    name: 'Meta Conversions API',
+    desc: 'Eventos del servidor para el mismo píxel de la web.',
+    ok: config.value?.metaServer,
+    how: 'Revisa el identificador del píxel y el token del servidor.',
+  },
+  {
+    icon: 'fa-brands fa-google',
+    name: 'Google Ads · Data Manager',
+    desc: 'Acciones de confirmación y de cobro por separado.',
+    ok: config.value?.adsServer,
+    how: 'Faltan la cuenta, sus dos acciones de conversión o la autorización de Google.',
+  },
+  {
     icon: 'fa-solid fa-diagram-project',
     name: 'Webhook a CRM externo',
     desc: 'Envía leads, reservas y pagos a Kommo, HubSpot o Zoho.',
@@ -83,7 +111,7 @@ async function download(entity: ExportEntity) {
 
 <template>
   <div class="integ">
-    <PageHeader title="Integraciones" subtitle="Qué servicios externos están conectados y cómo sacar tus datos." />
+    <PageHeader title="Integraciones" subtitle="El estado indica qué datos de conexión están presentes. Comprueba la recepción en cada plataforma." />
 
     <AdminCard title="Estado de conexiones" icon="fa-solid fa-plug">
       <ul class="integ__checks">
@@ -96,7 +124,7 @@ async function download(entity: ExportEntity) {
           </div>
           <span class="integ__state" :class="c.ok ? 'integ__state--ok' : c.ok === undefined ? 'integ__state--unknown' : 'integ__state--off'">
             <i :class="c.ok ? 'fa-solid fa-circle-check' : c.ok === undefined ? 'fa-solid fa-circle-question' : 'fa-regular fa-circle'"></i>
-            {{ c.ok ? 'Conectado' : c.ok === undefined ? 'Sin confirmar' : 'Pendiente' }}
+            {{ c.ok ? 'Configurado' : c.ok === undefined ? 'Sin confirmar' : 'Pendiente' }}
           </span>
         </li>
       </ul>
