@@ -1,4 +1,5 @@
 import { computed, effectScope, ref, watch } from 'vue'
+import { track } from '@/composables/useAnalytics'
 import { publicService } from '@/services/public.service'
 import { t } from '@/i18n'
 import type { Quote } from '@/types'
@@ -22,6 +23,7 @@ export const quoteFailed = ref(false)
 let seq = 0
 let timer: ReturnType<typeof setTimeout> | undefined
 let lastKey = ''
+let lastSearch = ''
 
 async function run(force = false) {
   const input = quoteInput.value
@@ -39,6 +41,11 @@ async function run(force = false) {
   try {
     const result = (await publicService.quote(input)) as QuoteWithCodes
     if (mine !== seq) return
+    const search = JSON.stringify([input.categorySlug, input.pickupAt, input.returnAt])
+    if (search !== lastSearch) {
+      track('fleet_availability', { category: input.categorySlug, available: result.available })
+      lastSearch = search
+    }
     quote.value = result
     quoteFailed.value = false
   } catch {
