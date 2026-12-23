@@ -12,7 +12,7 @@ export interface Consent {
 }
 
 const KEY = 'ponce_consent'
-const VERSION = 1
+const VERSION = 2
 
 type Listener = (consent: Consent) => void
 const listeners: Listener[] = []
