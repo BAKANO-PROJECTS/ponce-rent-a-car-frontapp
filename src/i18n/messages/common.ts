@@ -138,7 +138,7 @@ const es = {
       'Google Analytics: cuántas personas visitan, de dónde llegan y qué pasos completan. Datos agregados.',
     marketing: 'Marketing',
     marketingText:
-      'Meta Pixel y Google Ads: medir qué anuncios traen reservas y mostrarte anuncios relevantes.',
+      'Google y Meta pueden cotejar tu correo y teléfono transformados con SHA-256 para medir solicitudes, reservas y pagos y personalizar anuncios.',
     alwaysOn: 'Siempre activas',
   },
   lang: {
@@ -312,7 +312,7 @@ const en: typeof es = {
       'Google Analytics: how many people visit, where they come from and which steps they complete. Aggregated data.',
     marketing: 'Marketing',
     marketingText:
-      'Meta Pixel and Google Ads: measure which ads bring bookings and show you relevant ads.',
+      'Google and Meta may match your SHA-256 hashed email and phone to measure enquiries, bookings and payments and personalise ads.',
     alwaysOn: 'Always on',
   },
   lang: {
