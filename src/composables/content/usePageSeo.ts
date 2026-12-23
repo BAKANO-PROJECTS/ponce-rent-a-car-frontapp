@@ -25,7 +25,7 @@ const cache = new Map<string, SeoPage | null>()
  * el campo viene vacío la página sigue teniendo título, H1 y descripción.
  */
 export function usePageSeo(opts: PageSeoOptions) {
-  const { t, tx } = useI18n()
+  const { t, locale } = useI18n()
   const page = ref<SeoPage | null>(null)
 
   watch(
@@ -47,7 +47,7 @@ export function usePageSeo(opts: PageSeoOptions) {
   const pick = (field: 'title' | 'description' | 'h1' | 'intro') => {
     const own = opts.override?.()[field]
     if (own) return own
-    const remote = page.value ? tx(page.value[field]) : ''
+    const remote = page.value?.[field]?.[locale.value]
     return remote || t(`${opts.fallback()}.${field}`)
   }
 
