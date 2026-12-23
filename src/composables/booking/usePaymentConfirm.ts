@@ -1,6 +1,5 @@
 import { ref } from 'vue'
 import { publicService } from '@/services/public.service'
-import { track } from '@/composables/useAnalytics'
 import { PAY_INTENT_KEY } from './usePayphoneBox'
 import { booking, resetBooking } from './useBookingState'
 
@@ -28,19 +27,7 @@ function readIntent(): PayIntent | null {
   }
 }
 
-/** El evento de compra se manda una sola vez por transacción, aunque recarguen. */
-function trackOnce(txId: string, intent: PayIntent | null, code: string) {
-  const flag = `ponce_paid_${txId}`
-  try {
-    if (sessionStorage.getItem(flag)) return
-    sessionStorage.setItem(flag, '1')
-  } catch {
-    /* sin storage se prefiere un evento de más a perderlo */
-  }
-  const event = intent?.mode === 'full' ? 'full_payment' : 'deposit_payment'
-  track(event, { value: (intent?.amount || 0) / 100, currency: 'USD', reservation: code, transaction_id: txId })
-}
-
+// Compra verificada exclusivamente en el servidor, incluso al recargar.
 export function usePaymentConfirm() {
   const phase = ref<ConfirmPhase>('confirming')
   const message = ref('')
@@ -62,7 +49,6 @@ export function usePaymentConfirm() {
       token.value = out.accessToken || token.value
       message.value = out.message || ''
       if (out.status === 'approved') {
-        trackOnce(txId, intent, code.value)
         if (booking.reservation?.code === code.value) resetBooking()
         phase.value = 'approved'
       } else {
