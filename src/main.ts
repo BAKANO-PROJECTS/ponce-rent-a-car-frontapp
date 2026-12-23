@@ -8,8 +8,7 @@ import { vReveal } from './directives/reveal'
 import { captureAttribution, loadAnalytics } from './composables/useAnalytics'
 import '@/styles/global.scss'
 
-// Antes de montar: la campaña de origen debe quedar guardada aunque el
-// visitante cambie de página enseguida.
+// Con consentimiento vigente, retener el origen antes del primer cambio de ruta.
 captureAttribution()
 loadAnalytics()
 
