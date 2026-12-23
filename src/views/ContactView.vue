@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useI18n } from '@/i18n'
-import { site } from '@/config/site'
 import { businessSchema } from '@/composables/useSeo'
 import { usePageSeo } from '@/composables/content/usePageSeo'
 import { useBusiness } from '@/composables/content/useBusiness'
@@ -18,18 +17,7 @@ const { h1, intro } = usePageSeo({
   key: () => 'contact',
   fallback: () => 'content.contact.seo',
   image: () => IMAGES.contact,
-  schema: () => ({
-    ...businessSchema(),
-    telephone: biz.phone.value,
-    email: biz.email.value || undefined,
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: biz.address.value || undefined,
-      addressLocality: site.city,
-      addressCountry: 'EC',
-    },
-    hasMap: biz.mapsUrl.value || undefined,
-  }),
+  schema: businessSchema,
 })
 </script>
 
