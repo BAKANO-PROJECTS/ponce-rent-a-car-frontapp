@@ -1,4 +1,5 @@
 import { computed, ref } from 'vue'
+import { localizedPage, pathLanguage } from './localizedPaths'
 import type { I18nText } from '@/types'
 import common from './messages/common'
 import home from './messages/home'
@@ -28,11 +29,12 @@ function readStored(): Locale | null {
 }
 
 /**
- * Orden acordado con el cliente: 1) idioma elegido antes, 2) navigator.language,
+ * La URL bilingüe lleva su propio idioma. Para el resto se usa 1) elección anterior, 2) navigator.language,
  * 3) IP solo como señal secundaria (ver refineLocaleByCountry), 4) selector manual.
  * El idioma indica preferencia lingüística, no nacionalidad.
  */
 function detect(): Locale {
+  if (localizedPage(location.pathname)) return pathLanguage(location.pathname)
   const stored = readStored()
   if (stored) return stored
   const langs = navigator.languages?.length ? navigator.languages : [navigator.language]
@@ -73,7 +75,7 @@ export function setLocale(next: Locale, persist = true) {
  * navegador no dice ni español ni inglés.
  */
 export function refineLocaleByCountry(country: string) {
-  if (readStored()) return
+  if (localizedPage(location.pathname) || readStored()) return
   const langs = (navigator.languages || [navigator.language]).map((l) => l.slice(0, 2))
   if (langs.includes('es') || langs.includes('en')) return
   const spanish = ['EC', 'CO', 'PE', 'MX', 'AR', 'CL', 'ES', 'VE', 'BO', 'UY', 'PY', 'CR', 'PA', 'GT', 'DO']
