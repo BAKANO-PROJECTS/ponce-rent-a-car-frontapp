@@ -17,6 +17,12 @@ const adminRoutes: RouteRecordRaw[] = [
         meta: { title: 'Dashboard' },
       },
       {
+        path: 'campanas',
+        name: 'AdminCampaigns',
+        component: () => import('@/views/admin/CampaignsView.vue'),
+        meta: { title: 'Campañas', requiresAdmin: true },
+      },
+      {
         path: 'leads',
         name: 'AdminLeads',
         component: () => import('@/views/admin/LeadsView.vue'),
