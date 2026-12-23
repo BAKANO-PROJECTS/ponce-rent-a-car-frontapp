@@ -338,6 +338,7 @@ export interface StaffInput {
 
 // ─── Reserva presencial ─────────────────────────────────────────────────
 export interface WalkInInput {
+  leadCode?: string
   categorySlug: string
   vehicleId?: string
   pickupAt: string
