@@ -1,12 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { site } from '@/config/brand'
 import { useI18n } from '@/i18n'
 import { useBusiness } from '@/composables/content/useBusiness'
 import InfoCard from './InfoCard.vue'
 
 /** Canales directos: llamada, WhatsApp, correo, horario, ubicación y redes. */
-const { t } = useI18n()
+const { t, tx } = useI18n()
 const biz = useBusiness()
+
+const hours = computed(() =>
+  biz.hours.value && biz.hours.value !== tx(site.defaultHours)
+    ? biz.hours.value
+    : [t('common.footer.hoursOffice'), t('common.footer.hoursDelivery')].join('\n'),
+)
 
 const socials = computed(() =>
   [
@@ -68,7 +75,7 @@ const socials = computed(() =>
         v-reveal="140"
         icon="fa-solid fa-clock"
         :title="t('content.contact.hoursTitle')"
-        :text="biz.hours.value || t('content.contact.hoursFallback')"
+        :text="hours"
       >
         <template v-if="biz.email.value" #actions>
           <a :href="`mailto:${biz.email.value}`" class="channels__mail">
