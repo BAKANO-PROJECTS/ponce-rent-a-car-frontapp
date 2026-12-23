@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { publicService } from '@/services/public.service'
-import { getAttribution, track } from '@/composables/useAnalytics'
+import { getAttribution, newEventId, track } from '@/composables/useAnalytics'
 import { useToastStore } from '@/stores/toast'
 import { t, useI18n } from '@/i18n'
 import type { ApiError } from '@/types'
@@ -101,7 +101,9 @@ export function useBookingFlow() {
     try {
       const d = booking.driver
       const b = booking.billing
+      const eventId = newEventId()
       const out = await publicService.createReservation({
+        eventId,
         ...input,
         ...(needsAddress.value && booking.pickupAddress ? { pickupAddress: booking.pickupAddress.trim() } : {}),
         driver: {
@@ -127,7 +129,7 @@ export function useBookingFlow() {
         pricing: out.pricing,
         signature,
       }
-      track('reservation_created', { value: out.pricing.total / 100, currency: 'USD', reservation: out.code })
+      if (out.created) track('reservation_created', { value: out.pricing.total / 100, currency: 'USD' }, eventId)
       // La API devuelve la existente si ya había una igual: puede que ya tenga documentos.
       if (out.status === 'pending_payment') {
         booking.documents = { license: true, identity: true }
