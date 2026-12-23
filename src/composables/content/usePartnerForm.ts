@@ -71,7 +71,7 @@ export function usePartnerForm() {
         language: locale.value,
       })
       code.value = res.code
-      track('lead_form_submit', {
+      track('partner_application', {
         source: 'partner',
         photos: photos.value.length,
         attribution: getAttribution().utmSource || '',
