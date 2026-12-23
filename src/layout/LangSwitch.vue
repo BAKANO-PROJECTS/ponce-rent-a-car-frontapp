@@ -1,10 +1,24 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { localizedPage } from '@/i18n/localizedPaths'
 import { useI18n, type Locale } from '@/i18n'
 
-/** ES | EN siempre visible. Cambia en vivo, sin recargar ni cambiar la URL. */
+/** ES | EN siempre visible. El cambio de idioma conserva la campaña y el fragmento. */
 withDefaults(defineProps<{ tone?: 'light' | 'dark' }>(), { tone: 'light' })
 
 const { t, locale, setLocale } = useI18n()
+const route = useRoute()
+const router = useRouter()
+const page = computed(() => localizedPage(route.path))
+
+function switchTo(next: Locale) {
+  setLocale(next)
+  if (page.value && page.value[next] !== route.path) {
+    void router.replace({ force: true, path: page.value[next], query: route.query, hash: route.hash })
+  }
+}
+
 const options: Locale[] = ['es', 'en']
 </script>
 
@@ -15,19 +29,23 @@ const options: Locale[] = ['es', 'en']
       :class="{ 'lang__thumb--en': locale === 'en' }"
       aria-hidden="true"
     ></span>
-    <button
+    <component
+      :is="page ? 'a' : 'button'"
       v-for="code in options"
       :key="code"
-      type="button"
+      :type="page ? undefined : 'button'"
+      :href="page?.[code]"
+      :hreflang="page ? code : undefined"
+      :aria-current="page && locale === code ? 'page' : undefined"
       class="lang__btn"
       :class="{ 'lang__btn--on': locale === code }"
-      :aria-pressed="locale === code"
+      :aria-pressed="page ? undefined : locale === code"
       :aria-label="t(`common.lang.${code}`)"
       :lang="code"
-      @click="setLocale(code)"
+      @click.prevent="switchTo(code)"
     >
       {{ code.toUpperCase() }}
-    </button>
+    </component>
   </div>
 </template>
 
@@ -62,6 +80,7 @@ const options: Locale[] = ['es', 'en']
   }
 
   &__btn {
+    @include flex(row, center, center);
     position: relative;
     z-index: 1;
     min-width: 40px;
