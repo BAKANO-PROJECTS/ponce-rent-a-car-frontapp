@@ -44,6 +44,9 @@ const loading = computed(() => !catalog.loaded && !catalog.error)
     <div v-else-if="!catalog.categories.length" v-reveal class="cats__state">
       <i class="fa-solid fa-car-side"></i>
       <p>{{ t('home.categories.empty') }}</p>
+      <RouterLink to="/ayudame-a-elegir" class="btn btn--dark">
+        {{ t('common.actions.helpMeChoose') }}
+      </RouterLink>
     </div>
 
     <ul v-else class="cats__track" :aria-label="t('home.categories.title')">
