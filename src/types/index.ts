@@ -47,6 +47,15 @@ export type LeadSource =
 export type LeadStatus = 'new' | 'contacted' | 'quoted' | 'reserved' | 'delivered' | 'closed' | 'lost'
 
 export interface Attribution {
+  analyticsConsent?: string
+  marketingConsent?: string
+  gaClientId?: string
+  gaSessionId?: string
+  fbc?: string
+  fbp?: string
+  gbraid?: string
+  wbraid?: string
+  visitId?: string
   utmSource: string
   utmMedium: string
   utmCampaign: string
@@ -90,6 +99,9 @@ export interface PublicConfig {
   }
   payphoneEnabled: boolean
   whatsappCloudEnabled: boolean
+  ga4Server?: boolean
+  metaServer?: boolean
+  adsServer?: boolean
 }
 
 export interface SeoFields {
