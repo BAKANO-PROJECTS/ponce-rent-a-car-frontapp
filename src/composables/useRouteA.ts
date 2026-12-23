@@ -1,7 +1,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { publicService } from '@/services/public.service'
 import { resolveApiBaseUrl } from '@/services/httpBase'
-import { getAttribution, track } from '@/composables/useAnalytics'
+import { getAttribution, newEventId, track } from '@/composables/useAnalytics'
 import { phoneLink, whatsappLink } from '@/config/site'
 import { t, useI18n } from '@/i18n'
 import { formatDate } from '@/utils/format'
@@ -166,21 +166,16 @@ async function complete(): Promise<boolean> {
   saving.value = true
   saveError.value = ''
   // Un solo eventId por lead: GA4/Pixel y Conversions API deduplican con él.
-  if (!lead.eventId) {
-    lead.eventId = track('route_a_complete', {
-      duration: answers.duration,
-      location: answers.location,
-      passengers: answers.passengers,
-      category: answers.categorySlug,
-    })
-  }
+  const isNew = !lead.leadId
+  if (!lead.eventId) lead.eventId = newEventId()
   try {
     const body: LeadInput & { eventId: string } = { ...payload(), eventId: lead.eventId }
     const res = await publicService.saveLead(body)
+    if (isNew) track('route_a_complete', { duration: answers.duration, category: answers.categorySlug }, lead.eventId)
     lead.leadId = res._id
     lead.code = res.code
-    lead.whatsappUrl = res.whatsappUrl
-    lead.phoneUrl = res.phoneUrl
+    lead.whatsappUrl = /^https:\/\/wa\.me\/\d{7,}/.test(res.whatsappUrl) ? res.whatsappUrl : whatsappLink(buildMessage())
+    lead.phoneUrl = res.phoneUrl?.length > 7 ? res.phoneUrl : phoneLink
     return true
   } catch (e) {
     saveError.value = (e as ApiError).message || t('common.errors.generic')
