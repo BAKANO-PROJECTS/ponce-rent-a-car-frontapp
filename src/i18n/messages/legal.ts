@@ -242,14 +242,14 @@ const es: Record<LegalKey, LegalDoc> = {
         title: '2. Cookies de analítica',
         body: [
           'Con tu consentimiento usamos Google Analytics 4 (y Google Tag Manager para administrar las etiquetas) para saber cuántas personas visitan el sitio, desde qué ciudad o país aproximado llegan, qué páginas ven y qué pasos de la reserva completan. Los datos son agregados y no te identifican por nombre. Google puede conservar estos datos hasta 14 meses.',
-          'Si no aceptas, Google Analytics funciona en "modo de consentimiento": recibe pings sin cookies ni identificadores persistentes.',
+          'Guardamos la última campaña en este navegador durante 30 días. Una referencia aleatoria puede viajar en el mensaje a WhatsApp para relacionar tu visita con una solicitud. Puedes borrarla antes de enviar. Si rechazas la analítica, no iniciamos Google Analytics.',
         ],
       },
       {
         id: 'marketing',
         title: '3. Cookies de marketing',
         body: [
-          'Con tu consentimiento usamos el Píxel de Meta (Facebook e Instagram) y las etiquetas de Google Ads para medir qué anuncios generan consultas y reservas y para mostrarte anuncios relevantes en esas plataformas. Estas cookies pueden durar hasta 90 días (Meta) o hasta 13 meses (Google). Sin tu consentimiento el Píxel no se carga.',
+          'Con tu consentimiento usamos el Píxel de Meta (Facebook e Instagram) y las etiquetas de Google Ads para medir qué anuncios generan consultas y reservas y para mostrarte anuncios relevantes en esas plataformas. Estas cookies pueden durar hasta 90 días (Meta) o hasta 13 meses (Google). Sin tu consentimiento el Píxel no se carga. Si aceptas marketing, podemos enviar a Google y Meta identificadores de clic y datos de solicitudes, confirmaciones y cobros, incluido el importe. Para cotejarlos podemos enviar tu correo y teléfono transformados con SHA-256.',
         ],
       },
       {
@@ -543,14 +543,14 @@ const en: Record<LegalKey, LegalDoc> = {
         title: '2. Analytics cookies',
         body: [
           'With your consent we use Google Analytics 4 (and Google Tag Manager to manage tags) to learn how many people visit, from which approximate city or country, which pages they view and which booking steps they complete. Data is aggregated and does not identify you by name. Google may keep this data for up to 14 months.',
-          'If you do not accept, Google Analytics runs in consent mode: it receives pings without cookies or persistent identifiers.',
+          'We keep the latest campaign in this browser for 30 days. A random reference may be added to your WhatsApp message to link your visit to an enquiry. You can delete it before sending. If you decline analytics we do not start Google Analytics.',
         ],
       },
       {
         id: 'marketing',
         title: '3. Marketing cookies',
         body: [
-          'With your consent we use the Meta Pixel (Facebook and Instagram) and Google Ads tags to measure which ads generate enquiries and bookings and to show you relevant ads on those platforms. These cookies may last up to 90 days (Meta) or up to 13 months (Google). Without your consent the Pixel is not loaded.',
+          'With your consent we use the Meta Pixel (Facebook and Instagram) and Google Ads tags to measure which ads generate enquiries and bookings and to show you relevant ads on those platforms. These cookies may last up to 90 days (Meta) or up to 13 months (Google). Without your consent the Pixel is not loaded. With marketing consent, we may send Google and Meta click identifiers and enquiry, confirmation and payment events, including amounts. We may share your SHA-256 hashed email and phone to match these events.',
         ],
       },
       {
