@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import type { LocationQueryRaw } from 'vue-router'
 import { useI18n } from '@/i18n'
+import { useCatalogStore } from '@/stores/catalog'
 import { useBusiness } from '@/composables/content/useBusiness'
 import { track } from '@/composables/useAnalytics'
 
@@ -22,10 +23,12 @@ const props = withDefaults(
 
 const { t } = useI18n()
 const biz = useBusiness()
+const catalog = useCatalogStore()
 const wa = computed(() => biz.waLink(t('content.cta.waMessage')))
 
 function onBook() {
-  track('route_b_start', { source: props.source })
+  if (catalog.needsAdvisor) return
+  track('booking_cta_click', { source: props.source })
 }
 </script>
 
@@ -36,7 +39,7 @@ function onBook() {
         <span class="cta__glow" aria-hidden="true"></span>
         <p class="cta__eyebrow">{{ t('content.cta.eyebrow') }}</p>
         <h2 id="cta-title" class="cta__title">{{ title || t('content.cta.title') }}</h2>
-        <p class="cta__text">{{ text || t('content.cta.text') }}</p>
+        <p class="cta__text">{{ text || t(catalog.needsAdvisor ? 'content.fleet.emptyText' : 'content.cta.text') }}</p>
 
         <div class="cta__routes">
           <RouterLink
@@ -53,7 +56,7 @@ function onBook() {
             <i class="fa-solid fa-arrow-right cta__arrow" aria-hidden="true"></i>
           </RouterLink>
           <RouterLink
-            :to="{ path: '/reservar', query: bookQuery }"
+            :to="catalog.needsAdvisor ? '/contacto' : { path: '/reservar', query: bookQuery }"
             class="cta__route cta__route--b"
             @click="onBook"
           >
@@ -61,8 +64,8 @@ function onBook() {
               ><i class="fa-solid fa-car-side"></i
             ></span>
             <span class="cta__route-text">
-              <strong>{{ t('common.actions.bookOnline') }}</strong>
-              <small>{{ t('content.cta.bookHint') }}</small>
+              <strong>{{ t(catalog.needsAdvisor ? 'common.nav.contact' : 'common.actions.bookOnline') }}</strong>
+              <small>{{ t(catalog.needsAdvisor ? 'home.routes.b.text' : 'content.cta.bookHint') }}</small>
             </span>
             <i class="fa-solid fa-arrow-right cta__arrow" aria-hidden="true"></i>
           </RouterLink>
