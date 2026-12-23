@@ -88,11 +88,13 @@ class PublicService extends APIBase {
       driver: DriverInput
       billing: BillingInput
       language: 'es' | 'en'
+      eventId: string
       leadId?: string | null
       attribution?: Partial<Attribution>
     },
   ) {
-    return (await this.post<ReservationCreated>('public/reservations', input)).data
+    const result = await this.post<ReservationCreated>('public/reservations', input)
+    return { ...result.data, created: result.status === 201 }
   }
   async reservation(code: string, token: string) {
     return (await this.get<PublicReservation>(`public/reservations/${code}?t=${token}`)).data
