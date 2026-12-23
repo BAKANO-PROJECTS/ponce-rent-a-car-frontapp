@@ -37,7 +37,7 @@ function onSubmit() {
       phone: form.phone,
       language: locale.value,
     })
-    track('lead_form_submit', { source: 'renaissance' })
+    track('club_signup', { source: 'renaissance' })
   })
 }
 </script>
