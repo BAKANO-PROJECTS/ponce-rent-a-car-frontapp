@@ -33,8 +33,7 @@ export function useBusiness() {
   const guaranteeAmount = computed(() => catalog.config?.booking.guaranteeAmount || 0)
 
   function waLink(message = '') {
-    const text = message ? `?text=${encodeURIComponent(message)}` : ''
-    return whatsapp.value ? `https://wa.me/${whatsapp.value}${text}` : whatsappLink(message)
+    return whatsappLink(message, whatsapp.value || site.whatsapp)
   }
 
   function onCall(source: string) {
