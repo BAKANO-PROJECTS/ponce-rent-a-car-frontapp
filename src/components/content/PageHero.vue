@@ -85,7 +85,7 @@ withDefaults(
 
   &--image &__veil {
     background:
-      linear-gradient(180deg, rgba($navy, 0.55) 0%, rgba($navy, 0.35) 40%, rgba($navy, 0.92) 100%),
+      linear-gradient(180deg, rgba($navy, 0.55) 0%, rgba($navy, 0.56) 40%, rgba($navy, 0.92) 100%),
       linear-gradient(90deg, rgba($navy, 0.7) 0%, transparent 70%);
   }
 
@@ -112,7 +112,7 @@ withDefaults(
     margin-top: 1rem;
     max-width: 56ch;
     font-size: $text-lg;
-    color: $on-dark-soft;
+    color: $on-dark;
   }
 
   &__actions {
