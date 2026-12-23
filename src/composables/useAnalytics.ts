@@ -87,7 +87,14 @@ function loadPixel() {
   window.fbq!('init', site.analytics.metaPixel)
 }
 
+// El contenedor observa cambios de historial incluso sin eventos de Vue.
+export function allowGoogleMeasurement(allowed: boolean) {
+  const id = site.analytics.ga4
+  if (id) Reflect.set(window, `ga-disable-${id}`, !allowed)
+}
+
 function activate(c: Consent | null) {
+  allowGoogleMeasurement(Boolean(c?.analytics) && !privatePage())
   if (privatePage()) return
   const { ga4, gtm } = site.analytics
   if (c?.marketing) {
@@ -119,6 +126,7 @@ export function loadAnalytics() {
   let previous = initial
   onConsentChange((c) => {
     captureAttribution()
+    if (!c.analytics) allowGoogleMeasurement(false)
     window.gtag?.('consent', 'update', consentPayload(c))
     activate(c)
     if (c.analytics && !previous?.analytics) pageAnalytics()
@@ -138,7 +146,11 @@ function pushGa(name: string, params: Record<string, unknown>) {
     page_location: location.origin + location.pathname,
     page_referrer: getAttribution().referrer || '',
   }
-  if (site.analytics.gtm) window.dataLayer?.push({ event: name, ...fields })
+  if (site.analytics.gtm && site.analytics.ga4) {
+    // El contenedor publicado ya envía la visita inicial y los cambios de ruta.
+    // Sus etiquetas no tienen un disparador para los eventos propios de la web.
+    if (name !== 'page_view') window.gtag?.('event', name, { ...fields, send_to: site.analytics.ga4 })
+  } else if (site.analytics.gtm) window.dataLayer?.push({ event: name, ...fields })
   else window.gtag?.('event', name, fields)
 }
 
