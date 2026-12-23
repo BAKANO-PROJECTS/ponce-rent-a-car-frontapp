@@ -28,7 +28,7 @@ const chips = computed(() => [
 const { h1, intro } = usePageSeo({
   key: () => 'fleet',
   fallback: () => 'content.fleet.seo',
-  schema: () => [
+  schema: () => !catalog.categories.length ? businessSchema() : [
     businessSchema(),
     {
       '@context': 'https://schema.org',
