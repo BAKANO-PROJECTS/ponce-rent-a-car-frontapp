@@ -14,7 +14,7 @@ import HomeHub from '@/components/home/HomeHub.vue'
 import HomeFaq from '@/components/home/HomeFaq.vue'
 import HomeFinalCta from '@/components/home/HomeFinalCta.vue'
 
-const { t, tx } = useI18n()
+const { t, locale } = useI18n()
 
 // SEO editable desde el panel; si el API no responde, el copy del i18n.
 const seoPage = ref<SeoPage | null>(null)
@@ -27,8 +27,8 @@ publicService
 const stripBrand = (title: string) => title.replace(/\s*[|—–-]\s*Ponce.s Rent a Car\s*$/i, '')
 
 useSeo(() => ({
-  title: stripBrand(tx(seoPage.value?.title)) || t('home.seo.title'),
-  description: tx(seoPage.value?.description) || t('home.seo.description'),
+  title: stripBrand(seoPage.value?.title?.[locale.value] || '') || t('home.seo.title'),
+  description: seoPage.value?.description?.[locale.value] || t('home.seo.description'),
   canonicalPath: '/',
   image: seoPage.value?.ogImage || undefined,
   schema: businessSchema(),
