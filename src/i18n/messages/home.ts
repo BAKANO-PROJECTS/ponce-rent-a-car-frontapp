@@ -13,7 +13,7 @@ const es = {
   },
   hero: {
     eyebrow: 'Alquiler de autos en Guayaquil',
-    title: 'Tu próximo auto, listo en minutos.',
+    title: 'Tu próximo viaje por Guayaquil.',
     subtitle: 'Muévete por Guayaquil con libertad. Entrega en el aeropuerto o en tu hotel.',
     trust: {
       lines: 'Sin filas',
@@ -23,6 +23,7 @@ const es = {
     scroll: 'Descubre más',
   },
   routes: {
+    ask: 'Escríbenos',
     label: 'Elige cómo quieres reservar',
     a: {
       tag: 'Con asesor',
@@ -38,14 +39,14 @@ const es = {
   categories: {
     eyebrow: 'Flota',
     title: 'Catálogo de la flota',
-    subtitle: 'Seis categorías con tarifa clara desde el primer día.',
+    subtitle: 'Consulta las opciones según tus fechas y el número de pasajeros.',
     passengers: '{n} pasajeros',
     luggage: '{n} maletas',
     automatic: 'Automático',
     manual: 'Manual',
     ac: 'A/C',
     book: 'Reservar',
-    empty: 'Pronto verás aquí nuestras categorías.',
+    empty: 'Un asesor puede ayudarte a consultar la disponibilidad.',
     error: 'No pudimos cargar las categorías.',
     swipe: 'Desliza para ver más',
   },
@@ -187,7 +188,7 @@ const en: typeof es = {
   },
   hero: {
     eyebrow: 'Car rental in Guayaquil',
-    title: 'Your next car, ready in minutes.',
+    title: 'Your next drive in Guayaquil.',
     subtitle: 'Get around Guayaquil freely. Delivered at the airport or your hotel.',
     trust: {
       lines: 'No lines',
@@ -197,6 +198,7 @@ const en: typeof es = {
     scroll: 'Discover more',
   },
   routes: {
+    ask: 'Contact us',
     label: 'Choose how you want to book',
     a: {
       tag: 'With an agent',
@@ -212,14 +214,14 @@ const en: typeof es = {
   categories: {
     eyebrow: 'Fleet',
     title: 'Fleet catalog',
-    subtitle: 'Six categories with a clear rate from day one.',
+    subtitle: 'Check options for your dates and group size.',
     passengers: '{n} passengers',
     luggage: '{n} bags',
     automatic: 'Automatic',
     manual: 'Manual',
     ac: 'A/C',
     book: 'Book',
-    empty: 'Our categories will show up here soon.',
+    empty: 'An agent can help you check availability.',
     error: "We couldn't load the categories.",
     swipe: 'Swipe to see more',
   },
