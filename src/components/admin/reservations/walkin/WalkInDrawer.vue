@@ -51,6 +51,10 @@ const activeExtras = computed(() => catalog.extras.filter((x) => x.isActive !== 
         <div class="walkin__col">
           <WalkInDriver :form="form" :tried="w.tried.value" :license-problem="w.licenseProblem.value" />
           <div>
+            <label for="wi-origin">Referencia de WhatsApp o del CRM (opcional)</label>
+            <input id="wi-origin" v-model.trim="form.leadCode" type="text" maxlength="40" placeholder="R1048 o WEB-…" autocomplete="off" />
+          </div>
+          <div>
             <label for="wi-notes">{{ t.notes }}</label>
             <textarea id="wi-notes" v-model="form.notes" rows="2" :placeholder="t.notesPlaceholder"></textarea>
           </div>
