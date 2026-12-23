@@ -1,26 +1,13 @@
 import { site } from '@/config/site'
-import type { Attribution } from '@/types'
 import { onConsentChange, useConsent, type Consent } from './useConsent'
-
-/**
- * Medición comercial: GA4 (o GTM) + Meta Pixel, con Consent Mode v2.
- *
- * Qué se mide y con qué evento se evalúa cada campaña:
- * - Visitas y origen ........ page_view (GA4 lee utm_*, gclid y fbclid de la URL;
- *                             además se guarda el primer toque en localStorage y
- *                             viaja con cada lead/reserva al backend).
- * - Consultas ............... generate_lead ← whatsapp_open, call_click,
- *                             callback_request, route_a_complete, lead_form_submit.
- * - Reservas iniciadas ...... begin_checkout ← route_b_start;
- *                             add_payment_info ← reservation_created.
- * - Reservas completadas .... purchase ← deposit_payment / full_payment
- *                             (transaction_id, value, currency).
- * Cada evento lleva un eventId que el backend reenvía a Conversions API para
- * que Meta lo deduplique con el Pixel.
- *
- * Consentimiento: GA4 arranca con todo "denied" (solo pings sin cookies) y se
- * actualiza cuando el visitante decide. El Pixel no se carga sin marketing.
- */
+import {
+  captureAttribution,
+  getAttribution,
+  gaIdentity,
+  privatePage,
+  recordVisit,
+} from './campaign'
+export { captureAttribution, getAttribution } from './campaign'
 
 declare global {
   interface Window {
@@ -30,30 +17,22 @@ declare global {
   }
 }
 
-const ATTR_KEY = 'ponce_attr'
-
 // Eventos de Meta estándar a los que se mapean los nuestros.
 const META_STANDARD: Record<string, string> = {
   route_a_complete: 'Lead',
   whatsapp_open: 'Contact',
   call_click: 'Contact',
-  callback_request: 'Lead',
   lead_form_submit: 'Lead',
   route_b_start: 'ViewContent',
   reservation_created: 'InitiateCheckout',
-  deposit_payment: 'Purchase',
-  full_payment: 'Purchase',
+  fleet_availability: 'Search',
 }
 
 // Eventos recomendados de GA4: así los informes de conversión salen sin configurar nada.
 const GA4_RECOMMENDED: Record<string, string> = {
   route_b_start: 'begin_checkout',
-  reservation_created: 'add_payment_info',
-  deposit_payment: 'purchase',
-  full_payment: 'purchase',
-  whatsapp_open: 'generate_lead',
-  call_click: 'generate_lead',
-  callback_request: 'generate_lead',
+  payment_start: 'add_payment_info',
+  fleet_availability: 'search',
   route_a_complete: 'generate_lead',
   lead_form_submit: 'generate_lead',
 }
@@ -106,107 +85,124 @@ function loadPixel() {
   window.fbq = fbq
   loadScript('https://connect.facebook.net/en_US/fbevents.js')
   window.fbq!('init', site.analytics.metaPixel)
-  window.fbq!('track', 'PageView')
 }
 
-/** Se llama una vez al arrancar; el consentimiento guardado se aplica de inmediato. */
-export function loadAnalytics() {
-  if (loaded) return
+function activate(c: Consent | null) {
+  if (privatePage()) return
+  const { ga4, gtm } = site.analytics
+  if (c?.marketing) {
+    loadPixel()
+    window.fbq?.('consent', 'grant')
+  } else if (pixelLoaded) window.fbq?.('consent', 'revoke')
+  if (!c?.analytics) {
+    gaIdentity.client = gaIdentity.session = undefined
+    return
+  }
+  if (loaded || (!gtm && !ga4)) return
   loaded = true
-  const initial = useConsent().consent.value
-  const { ga4, gtm, metaPixel } = site.analytics
-  if (!ga4 && !gtm && !metaPixel) return
-
-  ensureGtag()
-  // El "default" debe ir antes de cargar cualquier tag de Google.
-  window.gtag!('consent', 'default', { ...consentPayload(null), wait_for_update: 500 })
-  if (initial) window.gtag!('consent', 'update', consentPayload(initial))
-
   if (gtm) {
     window.dataLayer!.push({ 'gtm.start': Date.now(), event: 'gtm.js' })
     loadScript(`https://www.googletagmanager.com/gtm.js?id=${gtm}`)
-  } else if (ga4) {
+  } else {
     loadScript(`https://www.googletagmanager.com/gtag/js?id=${ga4}`)
     window.gtag!('js', new Date())
     window.gtag!('config', ga4, { send_page_view: false })
   }
+}
 
-  if (initial?.marketing) loadPixel()
+export function loadAnalytics() {
+  ensureGtag()
+  const initial = useConsent().consent.value
+  window.gtag!('consent', 'default', consentPayload(null))
+  if (initial) window.gtag!('consent', 'update', consentPayload(initial))
+  activate(initial)
+  let previous = initial
   onConsentChange((c) => {
+    captureAttribution()
     window.gtag?.('consent', 'update', consentPayload(c))
-    if (c.marketing) loadPixel()
+    activate(c)
+    if (c.analytics && !previous?.analytics) pageAnalytics()
+    if (c.marketing && !previous?.marketing && !privatePage()) window.fbq?.('track', 'PageView')
+    previous = c
   })
 }
 
 export function newEventId(): string {
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+  return crypto.randomUUID()
 }
 
 function pushGa(name: string, params: Record<string, unknown>) {
-  if (site.analytics.gtm) window.dataLayer?.push({ event: name, ...params })
-  else window.gtag?.('event', name, params)
+  if (!useConsent().consent.value?.analytics || !loaded || privatePage()) return
+  const fields = {
+    ...params,
+    page_location: location.origin + location.pathname,
+    page_referrer: getAttribution().referrer || '',
+  }
+  if (site.analytics.gtm) window.dataLayer?.push({ event: name, ...fields })
+  else window.gtag?.('event', name, fields)
 }
 
-export function trackPageView(path: string) {
+function pageAnalytics() {
+  if (privatePage() || !useConsent().consent.value?.analytics) return
+  recordVisit('visit')
   const attr = getAttribution()
   pushGa('page_view', {
-    page_path: path,
-    page_location: window.location.href,
+    page_path: location.pathname,
     page_title: document.title,
-    page_referrer: document.referrer || undefined,
-    first_touch_source: attr.utmSource || undefined,
-    first_touch_campaign: attr.utmCampaign || undefined,
+    campaign_source: attr.utmSource || undefined,
+    campaign_medium: attr.utmMedium || undefined,
+    campaign_name: attr.utmCampaign || undefined,
   })
-  window.fbq?.('track', 'PageView')
+  if (site.analytics.ga4) {
+    window.gtag?.('get', site.analytics.ga4, 'client_id', (v: string) => {
+      gaIdentity.client = v
+    })
+    window.gtag?.('get', site.analytics.ga4, 'session_id', (v: number) => {
+      gaIdentity.session = String(v)
+    })
+  }
+}
+
+export function trackPageView(_path: string) {
+  if (privatePage()) return
+  const c = useConsent().consent.value
+  activate(c)
+  pageAnalytics()
+  if (c?.marketing) window.fbq?.('track', 'PageView')
 }
 
 export function track(event: string, params: Record<string, unknown> = {}, eventId = newEventId()) {
+  if (privatePage()) return eventId
+  if (event === 'fleet_availability') recordVisit('availability')
+  const safe = Object.fromEntries(
+    Object.entries(params).filter(([key]) =>
+      [
+        'category',
+        'source',
+        'duration',
+        'currency',
+        'value',
+        'mode',
+        'step',
+        'available',
+        'count',
+        'mileage',
+        'coverage',
+      ].includes(key),
+    ),
+  )
+  pushGa(event, { ...safe, event_id: eventId })
   const ga = GA4_RECOMMENDED[event]
-  // El evento propio siempre viaja; el recomendado se suma para los informes estándar.
-  pushGa(event, { ...params, event_id: eventId })
   if (ga)
     pushGa(ga, {
-      ...params,
+      ...safe,
       event_id: eventId,
       source_event: event,
       currency: params.currency ?? 'USD',
     })
   const standard = META_STANDARD[event]
-  if (standard) window.fbq?.('track', standard, params, { eventID: eventId })
-  else window.fbq?.('trackCustom', event, params, { eventID: eventId })
+  if (useConsent().consent.value?.marketing) {
+    window.fbq?.(standard ? 'track' : 'trackCustom', standard || event, safe, { eventID: eventId })
+  }
   return eventId
-}
-
-/**
- * Primer toque: se guarda la campaña con la que llegó el visitante para
- * saber después qué fuente genera reservas, no solo clics.
- */
-export function captureAttribution() {
-  try {
-    const params = new URLSearchParams(window.location.search)
-    const hasCampaign = ['utm_source', 'fbclid', 'gclid'].some((k) => params.get(k))
-    if (!hasCampaign && localStorage.getItem(ATTR_KEY)) return
-    const attr: Attribution = {
-      utmSource: params.get('utm_source') || '',
-      utmMedium: params.get('utm_medium') || '',
-      utmCampaign: params.get('utm_campaign') || '',
-      utmContent: params.get('utm_content') || '',
-      utmTerm: params.get('utm_term') || '',
-      fbclid: params.get('fbclid') || '',
-      gclid: params.get('gclid') || '',
-      referrer: document.referrer || '',
-      landingPage: window.location.pathname,
-    }
-    localStorage.setItem(ATTR_KEY, JSON.stringify(attr))
-  } catch {
-    /* sin storage: se pierde la atribución, no el lead */
-  }
-}
-
-export function getAttribution(): Partial<Attribution> {
-  try {
-    return JSON.parse(localStorage.getItem(ATTR_KEY) || '{}')
-  } catch {
-    return {}
-  }
 }
