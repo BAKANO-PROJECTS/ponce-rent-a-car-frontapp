@@ -94,7 +94,7 @@ const es = {
     },
     emptyTitle: 'Estamos actualizando la flota',
     emptyText:
-      'En unos minutos verás las categorías disponibles. Mientras tanto, un asesor te ayuda.',
+      'Indícanos tus fechas y cuántas personas viajan. Un asesor revisará las opciones contigo.',
     seo: {
       title: 'Vehículos en renta en Guayaquil',
       description:
@@ -172,8 +172,8 @@ const es = {
     eyebrow: 'Aeropuerto GYE',
     heroAlt: 'Avión en la plataforma del aeropuerto al atardecer',
     stepsEyebrow: 'Paso a paso',
-    stepsTitle: 'Aterrizas y tu auto ya te espera',
-    stepsLead: 'Coordinamos la entrega con tu vuelo para que no pierdas ni un minuto.',
+    stepsTitle: '¿Cómo retiro mi auto en el aeropuerto de Guayaquil?',
+    stepsLead: 'Al reservar con Ponce’s Rent a Car, indica tu número de vuelo y la hora de llegada al aeropuerto José Joaquín de Olmedo (GYE). Coordina con el asesor el encuentro en llegadas. Si tu vuelo cambia, avísanos por WhatsApp para ajustar la entrega.',
     steps: {
       book: {
         title: 'Reserva en minutos',
@@ -910,7 +910,7 @@ const en: typeof es = {
       returnBefore: 'Return must be after pick-up.',
     },
     emptyTitle: "We're updating the fleet",
-    emptyText: 'Categories will be back in a few minutes. Meanwhile, an agent can help you.',
+    emptyText: 'Tell us your travel dates and group size. An agent will check options for your trip.',
     seo: {
       title: 'Rental vehicles in Guayaquil',
       description:
@@ -987,8 +987,8 @@ const en: typeof es = {
     eyebrow: 'GYE Airport',
     heroAlt: 'Airplane on the airport apron at sunset',
     stepsEyebrow: 'Step by step',
-    stepsTitle: 'You land, your car is waiting',
-    stepsLead: 'We time the handover to your flight so you don’t lose a minute.',
+    stepsTitle: 'How do I pick up my rental car at Guayaquil Airport?',
+    stepsLead: 'When you book with Ponce’s Rent a Car, share your flight number and arrival time at José Joaquín de Olmedo International Airport (GYE). Arrange a meeting point in arrivals with your agent. If your flight changes, message us on WhatsApp to reschedule pickup.',
     steps: {
       book: {
         title: 'Book in minutes',
