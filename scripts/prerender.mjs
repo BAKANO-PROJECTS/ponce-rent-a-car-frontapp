@@ -58,11 +58,14 @@ async function publicData(endpoint) {
   return null
 }
 
-const [config, questions, ...seo] = await Promise.all([
+const [config, liveQuestions, ...seo] = await Promise.all([
   publicData('config'),
   publicData('faqs'),
   ...pages.map(({ key }) => key in legalDocs.es || key === 'routeA' ? null : publicData('seo/' + key)),
 ])
+// Respaldo de las preguntas públicas de /api/public/faqs (23 dic 2026).
+// Una lista vacía publicada por el administrador se respeta.
+const questions = liveQuestions ?? JSON.parse(await readFile('scripts/faq.json', 'utf8'))
 const business = localBusinessSchema(config?.business)
 const esc = (value) => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;')
