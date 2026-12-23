@@ -1,7 +1,8 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { site } from '@/config/site'
-import { trackPageView } from '@/composables/useAnalytics'
+import { privatePage } from '@/composables/campaign'
+import { allowGoogleMeasurement, trackPageView } from '@/composables/useAnalytics'
 import { setLocale, useI18n } from '@/i18n'
 import { localizedPage, localizedPages, pathLanguage } from '@/i18n/localizedPaths'
 import adminRoutes from './admin.routes'
@@ -254,7 +255,12 @@ router.beforeEach(async (to, from) => {
   }
 })
 
-router.afterEach((to) => {
+router.beforeResolve((to) => {
+  if (privatePage(to.path) || 't' in to.query) allowGoogleMeasurement(false)
+})
+
+router.afterEach((to, _from, failure) => {
+  if (failure) return
   // Las vistas públicas fijan su título con useSeo; esto cubre las demás.
   const title = to.meta.title as string | undefined
   if (title) {
