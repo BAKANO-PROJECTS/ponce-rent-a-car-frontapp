@@ -6,11 +6,11 @@
   "rewrites": [
     {
       "source": "/sitemap.xml",
-      "destination": "https://ponce-rent-a-car-backapp.vercel.app/api/public/sitemap.xml"
+      "destination": "https://api.poncesrentacar.com.ec/api/public/sitemap.xml"
     },
     {
       "source": "/((?!assets/|sitemap\\.xml).*)",
-      "destination": "/index.html"
+      "destination": "/spa"
     }
   ],
   "headers": [
@@ -24,11 +24,15 @@
       ]
     },
     {
-      "source": "/index.html",
+      "source": "/(admin|reserva|reservar|pago|pay-response|spa)(/.*)?",
       "headers": [
         {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
           "key": "Cache-Control",
-          "value": "no-cache"
+          "value": "private, no-store"
         }
       ]
     },
@@ -58,5 +62,7 @@
       "destination": "https://poncesrentacar.com.ec/$1",
       "permanent": true
     }
-  ]
+  ],
+  "cleanUrls": true,
+  "trailingSlash": false
 }
