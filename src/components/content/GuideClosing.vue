@@ -7,7 +7,7 @@ const props = defineProps<{ destination: string; slug: string }>()
 const { t } = useI18n()
 
 function onClick() {
-  track('route_b_start', { source: 'guide', guide: props.slug })
+  track('booking_cta_click', { source: 'guide', guide: props.slug })
 }
 </script>
 
