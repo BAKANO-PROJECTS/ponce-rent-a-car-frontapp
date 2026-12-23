@@ -18,6 +18,7 @@ export const useCatalogStore = defineStore('catalog', {
   }),
 
   getters: {
+    needsAdvisor: (s) => (s.loaded || Boolean(s.error)) && !s.categories.length,
     bySlug: (s) => (slug: string) => s.categories.find((c) => c.slug === slug) || null,
     minPrice: (s) => (s.categories.length ? Math.min(...s.categories.map((c) => c.pricePerDay)) : 0),
   },
