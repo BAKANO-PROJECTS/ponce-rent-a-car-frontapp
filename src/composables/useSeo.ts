@@ -1,6 +1,8 @@
 import { watchEffect } from 'vue'
 import { site } from '@/config/site'
 import { useI18n } from '@/i18n'
+import { localizedPage, pathLanguage } from '@/i18n/localizedPaths'
+import { localBusinessSchema } from './content/localBusiness'
 import { useCatalogStore } from '@/stores/catalog'
 
 interface SeoInput {
@@ -53,11 +55,28 @@ export function useSeo(input: () => SeoInput) {
     setMeta('property', 'og:title', title)
     setMeta('property', 'og:description', desc)
     setMeta('property', 'og:locale', locale.value === 'en' ? 'en_US' : 'es_EC')
-    if (seo.image) setMeta('property', 'og:image', seo.image)
-    const url = `${site.url}${seo.canonicalPath ?? window.location.pathname}`
-    setMeta('property', 'og:url', url)
-    setLink('canonical', url)
-    setMeta('name', 'robots', seo.noindex ? 'noindex,nofollow' : 'index,follow')
+    setMeta('property', 'og:image', seo.image || `${site.url}/og.jpg`)
+    const path = window.location.pathname
+    const page = localizedPage(path)
+    const canonical = page ? page[pathLanguage(path)] : seo.canonicalPath ?? path
+    const url = `${site.url}${canonical}`
+    setMeta('property', 'og:url', seo.noindex ? site.url : url)
+    document.head.querySelectorAll('link[hreflang]').forEach((link) => link.remove())
+    if (seo.noindex) document.head.querySelector('link[rel="canonical"]')?.remove()
+    else {
+      setLink('canonical', url)
+      if (page) {
+        for (const lang of ['es', 'en', 'x-default'] as const) {
+          const link = document.createElement('link')
+          link.rel = 'alternate'
+          link.hreflang = lang
+          link.href = site.url + (lang === 'en' ? page.en : page.es)
+          document.head.appendChild(link)
+        }
+      }
+    }
+    const indexable = !seo.noindex && location.hostname === new URL(site.url).hostname
+    setMeta('name', 'robots', indexable ? 'index,follow' : 'noindex,nofollow')
 
     let script = document.getElementById('ld-json') as HTMLScriptElement | null
     if (seo.schema) {
@@ -79,43 +98,5 @@ export function useSeo(input: () => SeoInput) {
  * dirección y ficha de Google del panel cuando ya cargaron; si no, los de la marca.
  */
 export function businessSchema(): Record<string, unknown> {
-  const b = useCatalogStore().config?.business
-  const social = [b?.instagram, b?.facebook, b?.tiktok].filter(Boolean) as string[]
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'AutoRental',
-    '@id': `${site.url}/#autorental`,
-    name: site.name,
-    url: site.url,
-    logo: `${site.url}/icons/icon-512.png`,
-    image: `${site.url}/og.jpg`,
-    telephone: b?.phone || site.phone,
-    email: b?.email || site.email,
-    priceRange: '$$',
-    currenciesAccepted: 'USD',
-    paymentAccepted: 'Credit Card, Debit Card, Cash, Bank Transfer',
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: b?.address && b.address !== 'Guayaquil, Ecuador' ? b.address : undefined,
-      addressLocality: site.city,
-      addressRegion: 'Guayas',
-      addressCountry: 'EC',
-    },
-    areaServed: [
-      { '@type': 'City', name: 'Guayaquil' },
-      { '@type': 'City', name: 'Samborondón' },
-      { '@type': 'City', name: 'Durán' },
-      { '@type': 'City', name: 'Daule' },
-    ],
-    openingHoursSpecification: [
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-        opens: '08:00',
-        closes: '18:00',
-      },
-    ],
-    sameAs: social.length ? social : Object.values(site.social),
-    hasMap: b?.mapsUrl || undefined,
-  }
+  return localBusinessSchema(useCatalogStore().config?.business)
 }
