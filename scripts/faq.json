@@ -1,0 +1,266 @@
+[
+  {
+    "topic": "age",
+    "question": {
+      "es": "¿Cuál es la edad mínima para rentar?",
+      "en": "What is the minimum age to rent?"
+    },
+    "answer": {
+      "es": "El conductor debe ser mayor de edad y contar con licencia vigente. Según la categoría del vehículo pueden aplicar requisitos adicionales; te los confirmamos al reservar.",
+      "en": "The driver must be of legal age and hold a valid license. Depending on the vehicle category, additional requirements may apply; we'll confirm them when you book."
+    }
+  },
+  {
+    "topic": "age",
+    "question": {
+      "es": "¿Puede manejar un conductor joven o con licencia reciente?",
+      "en": "Can a young or newly licensed driver rent?"
+    },
+    "answer": {
+      "es": "Depende del vehículo y de las condiciones de la cobertura. Escríbenos con la edad y los años de licencia del conductor y te decimos qué opciones tienes.",
+      "en": "It depends on the vehicle and the coverage conditions. Message us with the driver's age and years licensed and we'll tell you your options."
+    }
+  },
+  {
+    "topic": "airport",
+    "question": {
+      "es": "¿Entregan el auto en el aeropuerto de Guayaquil?",
+      "en": "Do you deliver at Guayaquil Airport?"
+    },
+    "answer": {
+      "es": "Sí, entregamos en el aeropuerto José Joaquín de Olmedo. Al reservar indica tu número de vuelo y la hora aproximada de llegada para coordinar la entrega.",
+      "en": "Yes, we deliver at José Joaquín de Olmedo Airport. When booking, share your flight number and approximate arrival time so we can coordinate the handover."
+    }
+  },
+  {
+    "topic": "airport",
+    "question": {
+      "es": "¿Qué pasa si mi vuelo se retrasa?",
+      "en": "What if my flight is delayed?"
+    },
+    "answer": {
+      "es": "Escríbenos por WhatsApp apenas lo sepas. Con tu número de vuelo podemos seguir la llegada y reprogramar la entrega.",
+      "en": "Message us on WhatsApp as soon as you know. With your flight number we can track the arrival and reschedule the handover."
+    }
+  },
+  {
+    "topic": "cancellation",
+    "question": {
+      "es": "¿Puedo cancelar mi reserva?",
+      "en": "Can I cancel my booking?"
+    },
+    "answer": {
+      "es": "Sí. Las condiciones de cancelación y reembolso dependen de la reserva y se muestran antes de pagar. Escríbenos por WhatsApp con tu código de reserva y te ayudamos.",
+      "en": "Yes. Cancellation and refund conditions depend on the booking and are shown before you pay. Message us on WhatsApp with your booking code and we'll help."
+    }
+  },
+  {
+    "topic": "cancellation",
+    "question": {
+      "es": "¿Puedo cambiar las fechas?",
+      "en": "Can I change the dates?"
+    },
+    "answer": {
+      "es": "Normalmente sí, sujeto a disponibilidad. Avísanos lo antes posible y te confirmamos si el cambio modifica el precio.",
+      "en": "Usually yes, subject to availability. Let us know as soon as possible and we'll confirm whether the change affects the price."
+    }
+  },
+  {
+    "topic": "coverage",
+    "question": {
+      "es": "¿Qué cobertura incluye el alquiler?",
+      "en": "What coverage is included?"
+    },
+    "answer": {
+      "es": "Todo alquiler incluye la cobertura estándar. También puedes elegir la cobertura preferencial, que reduce lo que pagarías en caso de un incidente. En la página de reserva ves qué incluye y qué NO incluye cada una.",
+      "en": "Every rental includes standard coverage. You can also choose preferential coverage, which reduces what you'd pay in case of an incident. On the booking page you can see what each one does and does NOT include."
+    }
+  },
+  {
+    "topic": "coverage",
+    "question": {
+      "es": "¿Hay exclusiones en la cobertura?",
+      "en": "Are there coverage exclusions?"
+    },
+    "answer": {
+      "es": "Sí, como en cualquier cobertura. Por ejemplo, suelen quedar fuera los daños por mal uso o por manejar bajo efectos del alcohol. Las exclusiones se muestran completas antes de pagar: preferimos que las conozcas desde el inicio.",
+      "en": "Yes, as with any coverage. For example, damage from misuse or driving under the influence is usually excluded. Exclusions are shown in full before you pay: we'd rather you know them upfront."
+    }
+  },
+  {
+    "topic": "damage",
+    "question": {
+      "es": "¿Qué hago si el auto sufre un daño?",
+      "en": "What should I do if the car gets damaged?"
+    },
+    "answer": {
+      "es": "Mantén la calma, ponte a salvo y escríbenos de inmediato por WhatsApp con fotos. Te guiamos paso a paso. No hagas reparaciones por tu cuenta sin avisarnos.",
+      "en": "Stay calm, get to a safe place and message us right away on WhatsApp with photos. We'll guide you step by step. Don't make repairs on your own without telling us."
+    }
+  },
+  {
+    "topic": "damage",
+    "question": {
+      "es": "¿Cómo se revisa el estado del vehículo?",
+      "en": "How is the vehicle's condition checked?"
+    },
+    "answer": {
+      "es": "En la entrega revisamos el vehículo contigo y registramos su estado con fotos. En la devolución se compara con ese registro. Así ambos estamos protegidos.",
+      "en": "At delivery we inspect the vehicle with you and record its condition with photos. At return it's compared with that record. That way we're both protected."
+    }
+  },
+  {
+    "topic": "driver",
+    "question": {
+      "es": "¿Puedo agregar un conductor adicional?",
+      "en": "Can I add an additional driver?"
+    },
+    "answer": {
+      "es": "Sí. El conductor adicional debe cumplir los mismos requisitos (licencia vigente y documento de identidad) y quedar registrado antes de manejar.",
+      "en": "Yes. The additional driver must meet the same requirements (valid license and ID) and be registered before driving."
+    }
+  },
+  {
+    "topic": "driver",
+    "question": {
+      "es": "¿Puede manejar alguien que no está registrado?",
+      "en": "Can someone who isn't registered drive?"
+    },
+    "answer": {
+      "es": "No. Solo pueden manejar los conductores registrados en el contrato; de lo contrario la cobertura podría no aplicar. Registrar a otro conductor es sencillo: pídelo por WhatsApp.",
+      "en": "No. Only drivers registered on the agreement may drive; otherwise coverage may not apply. Adding another driver is easy: just ask on WhatsApp."
+    }
+  },
+  {
+    "topic": "fuel",
+    "question": {
+      "es": "¿Cómo funciona el combustible?",
+      "en": "How does fuel work?"
+    },
+    "answer": {
+      "es": "El vehículo se entrega con un nivel de combustible y se devuelve con el mismo nivel. Lo registramos juntos en la entrega para que no haya sorpresas.",
+      "en": "The vehicle is delivered with a certain fuel level and must be returned with the same level. We record it together at delivery so there are no surprises."
+    }
+  },
+  {
+    "topic": "fuel",
+    "question": {
+      "es": "¿Qué pasa si lo devuelvo con menos combustible?",
+      "en": "What if I return it with less fuel?"
+    },
+    "answer": {
+      "es": "Se cobra la diferencia de combustible según las condiciones de tu contrato. Lo más económico siempre es llenarlo tú antes de devolverlo.",
+      "en": "The fuel difference is charged according to your rental agreement. The cheapest option is always to refuel it yourself before returning."
+    }
+  },
+  {
+    "topic": "guarantee",
+    "question": {
+      "es": "¿Tengo que dejar una garantía?",
+      "en": "Do I need to leave a security deposit?"
+    },
+    "answer": {
+      "es": "Sí. Al retirar el vehículo se registra una garantía con tarjeta a través de Datafast. No se cobra en línea al reservar: se hace en persona al momento de la entrega. El monto se indica al reservar.",
+      "en": "Yes. When you pick up the vehicle, a card guarantee is registered through Datafast. It's not charged online when you book: it's done in person at delivery. The amount is shown when you book."
+    }
+  },
+  {
+    "topic": "guarantee",
+    "question": {
+      "es": "¿Cuándo se libera la garantía?",
+      "en": "When is the deposit released?"
+    },
+    "answer": {
+      "es": "Una vez devuelto el vehículo y revisado su estado, se libera la garantía. El tiempo en que se refleja en tu estado de cuenta depende de tu banco.",
+      "en": "Once the vehicle is returned and checked, the guarantee is released. How long it takes to show on your statement depends on your bank."
+    }
+  },
+  {
+    "topic": "license",
+    "question": {
+      "es": "¿Qué licencia necesito para rentar?",
+      "en": "What driver's license do I need?"
+    },
+    "answer": {
+      "es": "Una licencia de conducir vigente. Si eres ecuatoriano, tu licencia nacional y tu cédula. Te pediremos una foto de ambos documentos para verificar la reserva.",
+      "en": "A valid driver's license. Ecuadorian residents need their national license and ID card. We'll ask for a photo of both documents to verify your booking."
+    }
+  },
+  {
+    "topic": "license",
+    "question": {
+      "es": "Soy extranjero, ¿puedo rentar con mi licencia?",
+      "en": "I'm a foreigner, can I rent with my license?"
+    },
+    "answer": {
+      "es": "Sí. Necesitas tu pasaporte y la licencia vigente de tu país. Si tienes dudas sobre tu caso, escríbenos antes de viajar y lo revisamos contigo.",
+      "en": "Yes. You need your passport and a valid license from your home country. If you have questions about your case, message us before you travel and we'll review it with you."
+    }
+  },
+  {
+    "topic": "mileage",
+    "question": {
+      "es": "¿El alquiler tiene kilometraje limitado?",
+      "en": "Is mileage limited?"
+    },
+    "answer": {
+      "es": "Puedes elegir entre kilometraje limitado (incluye una cantidad de km por día) o kilometraje ilimitado por un valor adicional diario. Al cotizar ves exactamente qué incluye cada opción.",
+      "en": "You can choose limited mileage (a set number of km per day included) or unlimited mileage for an extra daily fee. When you get a quote you see exactly what each option includes."
+    }
+  },
+  {
+    "topic": "mileage",
+    "question": {
+      "es": "¿Qué pasa si me paso de los kilómetros incluidos?",
+      "en": "What if I go over the included kilometers?"
+    },
+    "answer": {
+      "es": "Se cobra cada kilómetro adicional con la tarifa que aparece en tu cotización. Si vas a hacer un viaje largo, te conviene el kilometraje ilimitado: pregúntanos y te ayudamos a calcular.",
+      "en": "Each extra kilometer is charged at the rate shown in your quote. If you're planning a long trip, unlimited mileage is usually better: ask us and we'll help you do the math."
+    }
+  },
+  {
+    "topic": "payments",
+    "question": {
+      "es": "¿Cómo pago mi reserva?",
+      "en": "How do I pay for my booking?"
+    },
+    "answer": {
+      "es": "En línea con tarjeta a través de PayPhone, de forma segura. Puedes separar tu reserva con un anticipo o pagar el total, según prefieras.",
+      "en": "Online by card through PayPhone, securely. You can secure your booking with a deposit or pay the full amount, as you prefer."
+    }
+  },
+  {
+    "topic": "payments",
+    "question": {
+      "es": "Si pago un anticipo, ¿cuándo pago el resto?",
+      "en": "If I pay a deposit, when do I pay the rest?"
+    },
+    "answer": {
+      "es": "El saldo se paga antes o al momento de la entrega del vehículo. En tu reserva siempre puedes ver cuánto has pagado y cuánto falta.",
+      "en": "The balance is paid before or at vehicle delivery. Your booking always shows how much you've paid and what's left."
+    }
+  },
+  {
+    "topic": "return",
+    "question": {
+      "es": "¿Dónde y cómo devuelvo el vehículo?",
+      "en": "Where and how do I return the vehicle?"
+    },
+    "answer": {
+      "es": "En el lugar y la hora acordados en tu reserva. Revisamos el vehículo contigo, confirmamos el combustible y el kilometraje, y listo.",
+      "en": "At the place and time agreed in your booking. We check the vehicle with you, confirm fuel and mileage, and you're done."
+    }
+  },
+  {
+    "topic": "return",
+    "question": {
+      "es": "¿Qué pasa si devuelvo el auto tarde?",
+      "en": "What if I return the car late?"
+    },
+    "answer": {
+      "es": "Avísanos con anticipación si necesitas más tiempo: muchas veces se puede extender. Los retrasos sin aviso pueden generar cargos según las condiciones de tu contrato.",
+      "en": "Let us know in advance if you need more time: it can often be extended. Unannounced delays may incur charges according to your rental agreement."
+    }
+  }
+]
