@@ -2,12 +2,10 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { site } from '@/config/site'
 import { trackPageView } from '@/composables/useAnalytics'
+import { setLocale, useI18n } from '@/i18n'
+import { localizedPage, localizedPages, pathLanguage } from '@/i18n/localizedPaths'
 import adminRoutes from './admin.routes'
 
-/**
- * URLs limpias en español (pedido de SEO del brief). El idioma no cambia la URL:
- * la misma página se presenta en ES o EN según la preferencia del visitante.
- */
 const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
@@ -201,6 +199,11 @@ const routes: Array<RouteRecordRaw> = [
   },
 ]
 
+for (const page of localizedPages) {
+  const record = routes.find((r) => r.path === page.es)
+  if (record) record.alias = page.en
+}
+
 const router = createRouter({
   history: createWebHistory(),
   routes,
@@ -213,7 +216,18 @@ const router = createRouter({
   },
 })
 
-router.beforeEach(async (to) => {
+router.beforeEach(async (to, from) => {
+  const page = localizedPage(to.path)
+  if (page) {
+    // Al abrir un enlace prevalece su idioma. Los enlaces internos tradicionales
+    // apuntan a la ruta ES, así que en inglés se resuelve el alias equivalente.
+    const lang = pathLanguage(to.path)
+    if (from.matched.length && lang === 'es' && useI18n().isEnglish.value) {
+      return { path: page.en, query: to.query, hash: to.hash }
+    }
+    setLocale(lang, false)
+  }
+
   const userStore = useUserStore()
 
   if (to.meta.requiresAuth || to.meta.guestOnly) {
@@ -255,6 +269,8 @@ router.afterEach((to) => {
     }
     robots.setAttribute('content', 'noindex,nofollow')
     document.head.querySelector('link[rel="canonical"]')?.remove()
+    document.head.querySelectorAll('link[hreflang]').forEach((link) => link.remove())
+    document.getElementById('ld-json')?.remove()
   }
   trackPageView(to.fullPath)
 })
