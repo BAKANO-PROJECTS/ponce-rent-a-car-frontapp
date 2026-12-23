@@ -78,6 +78,7 @@ function blank() {
       licenseExpiresAt: '',
       licenseCountry: 'EC',
     },
+    leadCode: '',
     notes: '',
   }
 }
@@ -243,6 +244,7 @@ export function useWalkIn(onCreated?: () => void) {
         licenseExpiresAt: d.licenseExpiresAt,
         licenseCountry: d.licenseCountry || d.country,
       },
+      ...(form.leadCode.trim() ? { leadCode: form.leadCode.trim().toUpperCase() } : {}),
       ...(form.notes.trim() ? { notes: form.notes.trim() } : {}),
       language: 'es',
     }
