@@ -345,6 +345,7 @@ export const menu: { title: string; items: MenuItem[] }[] = [
       { to: '/admin/reservas', label: 'Reservas', icon: 'fa-solid fa-calendar-check' },
       { to: '/admin/clientes', label: 'Clientes', icon: 'fa-solid fa-users' },
       { to: '/admin/pagos', label: 'Pagos', icon: 'fa-solid fa-credit-card' },
+      { to: '/admin/campanas', label: 'Campañas', icon: 'fa-solid fa-chart-line', adminOnly: true },
     ],
   },
   {
