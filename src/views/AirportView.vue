@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { site } from '@/config/brand'
 import { useI18n } from '@/i18n'
 import { businessSchema } from '@/composables/useSeo'
 import { usePageSeo } from '@/composables/content/usePageSeo'
@@ -15,8 +16,13 @@ import RequirementsList from '@/components/content/RequirementsList.vue'
 import FaqAccordion from '@/components/content/FaqAccordion.vue'
 import CtaBand from '@/components/content/CtaBand.vue'
 
-const { t } = useI18n()
+const { t, tx } = useI18n()
 const biz = useBusiness()
+const hours = computed(() =>
+  biz.hours.value && biz.hours.value !== tx(site.defaultHours)
+    ? biz.hours.value
+    : t('common.footer.hoursDelivery'),
+)
 const { faqs, loading: faqLoading } = useFaqs(() => ['airport'])
 
 const steps = computed(() =>
@@ -37,9 +43,7 @@ const { h1, intro } = usePageSeo({
   fallback: () => 'content.airport.seo',
   image: () => IMAGES.airport,
   schema: () => {
-    const list: Record<string, unknown>[] = [
-      { ...businessSchema(), areaServed: 'Aeropuerto José Joaquín de Olmedo (GYE), Guayaquil' },
-    ]
+    const list: Record<string, unknown>[] = [businessSchema()]
     const faq = faqSchema(faqs.value)
     if (faq) list.push(faq)
     return list
@@ -97,7 +101,7 @@ const query = { lugar: 'airport' }
           v-reveal="80"
           icon="fa-solid fa-clock"
           :title="t('content.airport.hoursTitle')"
-          :text="biz.hours.value || t('content.airport.hoursFallback')"
+          :text="hours"
         >
           <p class="airport__note">{{ t('content.airport.hoursNote') }}</p>
         </InfoCard>
