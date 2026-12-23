@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from '@/i18n'
+import { useCatalogStore } from '@/stores/catalog'
 import { useHeroIntro } from '@/composables/useHeroIntro'
 import RouteCard from './RouteCard.vue'
 
@@ -9,6 +10,7 @@ import RouteCard from './RouteCard.vue'
  * dos tarjetas quedan a la vista y al alcance del pulgar, sin hacer scroll.
  */
 const { t } = useI18n()
+const catalog = useCatalogStore()
 const root = ref<HTMLElement | null>(null)
 useHeroIntro(root)
 
@@ -68,11 +70,11 @@ const chips = computed(() => [
           :text="t('home.routes.a.text')"
         />
         <RouteCard
-          to="/reservar"
+          :to="catalog.needsAdvisor ? '/contacto' : '/reservar'"
           tone="blue"
-          icon="fa-solid fa-car-side"
-          :tag="t('home.routes.b.tag')"
-          :title="t('home.routes.b.title')"
+          :icon="catalog.needsAdvisor ? 'fa-solid fa-headset' : 'fa-solid fa-car-side'"
+          :tag="t(catalog.needsAdvisor ? 'common.nav.contact' : 'home.routes.b.tag')"
+          :title="t(catalog.needsAdvisor ? 'home.routes.ask' : 'home.routes.b.title')"
           :text="t('home.routes.b.text')"
         />
       </nav>
