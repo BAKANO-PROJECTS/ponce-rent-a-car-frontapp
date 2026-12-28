@@ -310,6 +310,7 @@ export interface LeadInput {
 
 export interface LeadCreated {
   _id: string
+  consentProof?: string
   code: string
   status: LeadStatus
   tags: string[]

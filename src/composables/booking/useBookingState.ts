@@ -1,5 +1,6 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { toGuayaquilIso } from '@/utils/format'
+import { rememberConsentTarget } from '../useConsentSync'
 import type {
   BillingInput,
   LocationCode,
@@ -114,6 +115,8 @@ function load(): BookingState {
 }
 
 export const booking = reactive<BookingState>(load())
+if (booking.reservation)
+  rememberConsentTarget('reservation', booking.reservation.code, booking.reservation.token)
 
 /**
  * Categoría que llega por enlace (?categoria=) desde la flota o el inicio: el

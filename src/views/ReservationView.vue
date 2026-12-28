@@ -3,6 +3,8 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from '@/i18n'
 import { useSeo } from '@/composables/useSeo'
+import { useConsent, withdrawalStamp } from '@/composables/useConsent'
+import { rememberConsentTarget } from '@/composables/useConsentSync'
 import { track } from '@/composables/useAnalytics'
 import { whatsappLink } from '@/config/site'
 import { publicService } from '@/services/public.service'
@@ -21,6 +23,7 @@ const route = useRoute()
 const router = useRouter()
 const catalog = useCatalogStore()
 const { t } = useI18n()
+const { openPanel } = useConsent()
 
 const res = ref<PublicReservation | null>(null)
 const loading = ref(true)
@@ -63,7 +66,9 @@ async function load() {
     return
   }
   try {
+    const stamp = withdrawalStamp()
     res.value = await publicService.reservation(code.value, token.value)
+    rememberConsentTarget('reservation', res.value.code, token.value, stamp)
   } catch {
     res.value = null
   } finally {
@@ -145,6 +150,9 @@ const bookAgain = () => router.push({ path: '/reservar', query: { categoria: res
       <ReservationContactForm v-if="editable" :res="res" :token="token" @updated="res = $event" />
 
       <div class="resv__actions">
+        <button type="button" class="btn btn--ghost btn--block" @click="openPanel">
+          {{ t('common.footer.cookiePrefs') }}
+        </button>
         <RouterLink :to="{ path: `/reserva/${res.code}`, query: { t: token } }" class="btn btn--ghost btn--block">
           <i class="fa-regular fa-file-lines"></i>{{ t('booking.reservation.view') }}
         </RouterLink>

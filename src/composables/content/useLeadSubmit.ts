@@ -1,6 +1,8 @@
 import { publicService } from '@/services/public.service'
 import { getAttribution, newEventId, track } from '@/composables/useAnalytics'
 import { useI18n } from '@/i18n'
+import { withdrawalStamp } from '../useConsent'
+import { rememberConsentTarget } from '../useConsentSync'
 import type { LeadInput, LeadSource } from '@/types'
 
 /**
@@ -13,6 +15,7 @@ export function useLeadSubmit(source: LeadSource) {
 
   async function send(fields: Omit<LeadInput, 'source' | 'language'>) {
     const eventId = newEventId()
+    const stamp = withdrawalStamp()
     const lead = await publicService.saveLead({
       ...fields,
       eventId,
@@ -21,6 +24,7 @@ export function useLeadSubmit(source: LeadSource) {
       channel: fields.channel || 'form',
       attribution: getAttribution(),
     })
+    if (lead.consentProof) rememberConsentTarget('lead', lead._id, lead.consentProof, stamp)
     track('lead_form_submit', { source }, eventId)
     return lead
   }

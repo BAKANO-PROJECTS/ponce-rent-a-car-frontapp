@@ -5,6 +5,8 @@ import { getAttribution, newEventId, track } from '@/composables/useAnalytics'
 import { phoneLink, whatsappLink } from '@/config/site'
 import { t, useI18n } from '@/i18n'
 import { formatDate } from '@/utils/format'
+import { withdrawalStamp } from './useConsent'
+import { rememberConsentTarget } from './useConsentSync'
 import type { ApiError, DurationBucket, LeadChannel, LeadInput, LocationCode, PassengersBucket } from '@/types'
 
 /**
@@ -170,7 +172,9 @@ async function complete(): Promise<boolean> {
   if (!lead.eventId) lead.eventId = newEventId()
   try {
     const body: LeadInput & { eventId: string } = { ...payload(), eventId: lead.eventId }
+    const stamp = withdrawalStamp()
     const res = await publicService.saveLead(body)
+    if (res.consentProof) rememberConsentTarget('lead', res._id, res.consentProof, stamp)
     if (isNew) track('route_a_complete', { duration: answers.duration, category: answers.categorySlug }, lead.eventId)
     lead.leadId = res._id
     lead.code = res.code
