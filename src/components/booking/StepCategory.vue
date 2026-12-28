@@ -5,6 +5,7 @@ import { useI18n } from '@/i18n'
 import { useCatalogStore } from '@/stores/catalog'
 import { track } from '@/composables/useAnalytics'
 import { booking, openCategory } from '@/composables/booking/useBookingState'
+import { canSelectCategory } from '@/composables/booking/useBookingStart'
 import CategoryAccordion from './CategoryAccordion.vue'
 import type { Category, CategoryUnit } from '@/types'
 
@@ -56,7 +57,7 @@ function toggle(c: Category) {
 }
 
 function pick(c: Category, unit: CategoryUnit | null) {
-  if (c.availableUnits === 0) return
+  if (!canSelectCategory(c)) return
   if (booking.categorySlug !== c.slug) booking.reservation = null
   booking.categorySlug = c.slug
   booking.preferredUnit = unit ? `${unit.brand} ${unit.model}${unit.year ? ` ${unit.year}` : ''}`.trim() : ''
