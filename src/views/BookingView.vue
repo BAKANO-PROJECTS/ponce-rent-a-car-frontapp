@@ -53,10 +53,12 @@ const STEPS: Record<StepKey, Component> = {
   payment: StepPayment,
 }
 
+const emptyCategoryStep = computed(() => key.value === 'category' && !catalog.categories.length)
+
 const copy = computed(() => ({
   eyebrow: t(`booking.steps.${key.value}.eyebrow`),
   title: t(`booking.steps.${key.value}.title`),
-  subtitle: t(`booking.steps.${key.value}.subtitle`),
+  subtitle: emptyCategoryStep.value ? '' : t(`booking.steps.${key.value}.subtitle`),
 }))
 const showHold = computed(() => Boolean(booking.reservation?.holdExpiresAt) && step.value >= 7 && step.value <= TOTAL_STEPS)
 
@@ -77,7 +79,17 @@ if (slug) openCategory.value = slug
 onMounted(async () => {
   catalog.load()
   startQuoteWatcher()
-  track('route_b_start', { step: step.value })
+  // Este evento también dispara begin_checkout. Esperar al catálogo incluso tras un reintento.
+  let started = false
+  watch(
+    () => catalog.loaded && !catalog.error && catalog.categories.some((c) => (c.availableUnits ?? 0) > 0),
+    (ready) => {
+      if (!ready || started) return
+      started = true
+      track('route_b_start', { step: step.value })
+    },
+    { immediate: true },
+  )
 
   // ?promo=slug (desde /promociones): el backend aplica el descuento al cotizar.
   const promo = typeof route.query.promo === 'string' ? route.query.promo.trim().toLowerCase() : ''
@@ -153,7 +165,7 @@ watch(
         <HoldTimer v-if="showHold" :expires-at="booking.reservation?.holdExpiresAt ?? null" @renew="restart(6)" />
         <component :is="STEPS[key]" @picked="go(2)" @goto="go" />
 
-        <template #footer>
+        <template v-if="!emptyCategoryStep" #footer>
           <BookingPriceBar
             :pricing="pricing"
             :can-continue="canContinue"
@@ -166,7 +178,7 @@ watch(
       </StepShell>
     </div>
 
-    <aside class="booking__aside" :aria-label="t('booking.bar.breakdown')">
+    <aside v-if="!emptyCategoryStep" class="booking__aside" :aria-label="t('booking.bar.breakdown')">
       <div class="booking__sticky">
         <BookingSummary :pricing="pricing" />
       </div>
