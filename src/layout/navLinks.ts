@@ -53,11 +53,12 @@ export const linkByKey = (key: string) => navLinks.find((l) => l.key === key)!
 export const communityGroup: NavGroup = {
   key: 'community',
   icon: 'fa-solid fa-people-group',
-  children: ['renaissance', 'partner', 'hotels', 'guides'].map(linkByKey),
+  children: ['renaissance', 'partner', 'hotels'].map(linkByKey),
 }
 
 /** Barra del header de escritorio, en el orden pedido por el cliente. */
 export const desktopEntries: NavEntry[] = [
+  linkByKey('guides'),
   linkByKey('vehicles'),
   linkByKey('business'),
   linkByKey('why'),
@@ -67,6 +68,7 @@ export const desktopEntries: NavEntry[] = [
 
 /** Menú hamburguesa (móvil), en el orden pedido por el cliente. */
 export const mobileKeys = [
+  'guides',
   'vehicles',
   'business',
   'why',
@@ -75,7 +77,6 @@ export const mobileKeys = [
   'renaissance',
   'partner',
   'hotels',
-  'guides',
   'alliances',
   'faq',
 ]

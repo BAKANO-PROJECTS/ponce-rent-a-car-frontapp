@@ -7,7 +7,7 @@ import FlagEc from '@/components/brand/FlagEc.vue'
 import LangSwitch from './LangSwitch.vue'
 import NavDropdown from './NavDropdown.vue'
 import TheMobileMenu from './TheMobileMenu.vue'
-import { desktopEntries, isGroup } from './navLinks'
+import { desktopEntries, isGroup, linkByKey } from './navLinks'
 import { useMobileMenu } from '@/composables/useMobileMenu'
 
 /**
@@ -22,6 +22,7 @@ const props = withDefaults(defineProps<{ minimal?: boolean }>(), { minimal: fals
 const { t } = useI18n()
 const route = useRoute()
 const menu = useMobileMenu()
+const guides = linkByKey('guides')
 
 const scrolled = ref(false)
 const overHero = computed(() => route.name === 'Home' && !props.minimal)
@@ -64,6 +65,16 @@ watch(
       </nav>
 
       <div class="header__actions">
+        <RouterLink
+          v-if="!minimal"
+          :to="guides.to"
+          class="header__icon header__guides"
+          :aria-label="t('common.nav.guides')"
+          :title="t('common.nav.guides')"
+        >
+          <i :class="guides.icon" aria-hidden="true"></i>
+          <span>{{ t('common.nav.guides') }}</span>
+        </RouterLink>
         <LangSwitch />
         <template v-if="!minimal">
           <RouterLink to="/reservar" class="btn btn--primary btn--sm header__cta">
@@ -135,6 +146,11 @@ watch(
     @include container(1280px);
     height: 100%;
     @include flex(row, center, space-between, 1rem);
+
+    @media (max-width: 389px) {
+      padding-inline: 0.75rem;
+      gap: 0.25rem;
+    }
   }
 
   &__brand {
@@ -146,6 +162,12 @@ watch(
 
     :deep(.logo) {
       height: 30px;
+    }
+
+    @media (max-width: 359px) {
+      :deep(.logo) {
+        height: 24px;
+      }
     }
 
     &:active {
@@ -175,6 +197,20 @@ watch(
     @include from('lg') {
       @include flex(row, center, center, 0.15rem);
       flex: 1;
+    }
+
+    @media (min-width: 1024px) and (max-width: 1199px) {
+      gap: 0;
+
+      .header__link,
+      :deep(.drop__btn) {
+        padding-inline: 0.35rem;
+      }
+
+      .header__link::after {
+        left: 0.35rem;
+        right: 0.35rem;
+      }
     }
   }
 
@@ -217,6 +253,10 @@ watch(
   &__actions {
     @include flex(row, center, flex-end, 0.6rem);
     flex: 0 0 auto;
+
+    @media (max-width: 389px) {
+      gap: 0.35rem;
+    }
   }
 
   &__cta {
@@ -249,6 +289,31 @@ watch(
       &:hover {
         background: rgba($on-dark, 0.16);
       }
+    }
+  }
+
+  &__guides {
+    color: $accent;
+
+    span {
+      display: none;
+    }
+
+    @include from('sm') {
+      width: auto;
+      padding-inline: 0.85rem;
+      gap: 0.45rem;
+      border-radius: $radius-pill;
+      font-size: 0.86rem;
+      font-weight: 700;
+
+      span {
+        display: inline;
+      }
+    }
+
+    @include from('lg') {
+      display: none;
     }
   }
 
