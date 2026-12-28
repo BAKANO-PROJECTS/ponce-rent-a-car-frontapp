@@ -48,6 +48,9 @@ onMounted(load)
       title="Campañas"
       subtitle="Reservas por fecha de solicitud y estado actual. Solo actividad con permiso de análisis."
     >
+      <RouterLink to="/guia" class="btn btn--ghost">
+        <i class="fa-solid fa-book-open" aria-hidden="true"></i> Guía de conexión
+      </RouterLink>
       <button
         type="button"
         class="btn btn--ghost"

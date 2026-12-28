@@ -24,7 +24,7 @@
       ]
     },
     {
-      "source": "/(admin|reserva|reservar|pago|pay-response|spa)(/.*)?",
+      "source": "/(admin|guia|reserva|reservar|pago|pay-response|spa)(/.*)?",
       "headers": [
         {
           "key": "X-Robots-Tag",

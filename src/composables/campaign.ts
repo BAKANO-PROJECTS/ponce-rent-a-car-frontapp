@@ -12,7 +12,7 @@ const arrivalMarketingStamp = withdrawalStamp().marketing
 
 export function privatePage(path = location.pathname) {
   return (
-    /^\/(?:admin|pago|pay-response|reserva|contrato)(?:\/|$)/i.test(path) ||
+    /^\/(?:admin|guia|pago|pay-response|reserva|contrato)(?:\/|$)/i.test(path) ||
     new URLSearchParams(location.search).has('t')
   )
 }
