@@ -137,6 +137,9 @@ async function render(page, lang, remote) {
   const ld = schema.length ? '<script type="application/ld+json" id="ld-json">' +
     JSON.stringify(schema).replaceAll('<', '\\u003c') + '</script>' : ''
   const html = template
+    .replace('</head>', path === '/'
+      ? '  <meta name="google-site-verification" content="8sjzI-m-EWRftWreXUwL1Toc5YYnxCrNSLUSswL9org" />\n  </head>'
+      : '</head>')
     .replace('<html lang="es">', '<html lang="' + lang + '">')
     .replace(/<title>.*?<\/title>/, () => '<title>' + esc(fullTitle) + '</title>')
     .replace(/<meta\s+name="description"[^>]*>/, () => '<meta name="description" content="' + esc(description) + '">')
