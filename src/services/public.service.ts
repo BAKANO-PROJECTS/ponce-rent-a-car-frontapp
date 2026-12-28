@@ -26,6 +26,20 @@ import type { PublicVehicle } from '@/types/contract'
 
 /** Todo lo que el sitio público le pide al API. Sin sesión. */
 class PublicService extends APIBase {
+  async revokeConsent(
+    subject: 'lead' | 'reservation',
+    id: string,
+    proof: string,
+    body: Partial<Record<'analytics' | 'marketing', false>>,
+  ) {
+    const header = subject === 'lead' ? 'X-Lead-Consent' : 'X-Reservation-Token'
+    await this.patch(
+      `public/${subject}s/${encodeURIComponent(id)}/consent`,
+      body,
+      { 'Content-Type': 'application/json', [header]: proof },
+    )
+  }
+
   async config() {
     return (await this.get<PublicConfig>('public/config')).data
   }

@@ -95,16 +95,15 @@ export function allowGoogleMeasurement(allowed: boolean) {
 
 function activate(c: Consent | null) {
   allowGoogleMeasurement(Boolean(c?.analytics) && !privatePage())
+  if (!c?.marketing && pixelLoaded) window.fbq?.('consent', 'revoke')
+  if (!c?.analytics) gaIdentity.client = gaIdentity.session = undefined
   if (privatePage()) return
   const { ga4, gtm } = site.analytics
   if (c?.marketing) {
     loadPixel()
     window.fbq?.('consent', 'grant')
-  } else if (pixelLoaded) window.fbq?.('consent', 'revoke')
-  if (!c?.analytics) {
-    gaIdentity.client = gaIdentity.session = undefined
-    return
   }
+  if (!c?.analytics) return
   if (loaded || (!gtm && !ga4)) return
   loaded = true
   if (gtm) {

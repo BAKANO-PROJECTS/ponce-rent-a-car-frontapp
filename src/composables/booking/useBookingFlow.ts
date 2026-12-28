@@ -18,6 +18,8 @@ import { quote, quoteLoading, quoteOk, refreshQuote } from './useQuote'
 import { cleanId, driverValid, submitted } from './useDriverForm'
 import { useBookingSteps } from './useBookingSteps'
 import { contractRequired } from './useContract'
+import { withdrawalStamp } from '../useConsent'
+import { rememberConsentTarget } from '../useConsentSync'
 
 /**
  * Qué hace "Continuar" en cada paso y cuándo está habilitado. Los pasos solo
@@ -102,6 +104,7 @@ export function useBookingFlow() {
       const d = booking.driver
       const b = booking.billing
       const eventId = newEventId()
+      const stamp = withdrawalStamp()
       const out = await publicService.createReservation({
         eventId,
         ...input,
@@ -120,6 +123,7 @@ export function useBookingFlow() {
         leadId: readLeadId(),
         attribution: getAttribution(),
       })
+      rememberConsentTarget('reservation', out.code, out.accessToken, stamp)
       clearReservation()
       booking.reservation = {
         code: out.code,

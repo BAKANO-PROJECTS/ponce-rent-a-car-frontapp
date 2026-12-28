@@ -129,6 +129,7 @@ const es = {
     save: 'Guardar preferencias',
     policy: 'Política de cookies',
     prefsTitle: 'Preferencias de cookies',
+    withdrawalPending: 'La retirada está pendiente de confirmación del servidor.',
     prefsText:
       'Elige qué cookies permites. Las necesarias no se pueden desactivar: sin ellas la reserva no funciona.',
     necessary: 'Necesarias',
@@ -303,6 +304,7 @@ const en: typeof es = {
     save: 'Save preferences',
     policy: 'Cookie policy',
     prefsTitle: 'Cookie preferences',
+    withdrawalPending: 'The server has not yet confirmed your withdrawal.',
     prefsText:
       'Choose which cookies you allow. Necessary cookies cannot be turned off: without them booking does not work.',
     necessary: 'Necessary',
