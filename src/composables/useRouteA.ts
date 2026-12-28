@@ -5,6 +5,7 @@ import { getAttribution, newEventId, track } from '@/composables/useAnalytics'
 import { phoneLink, whatsappLink } from '@/config/site'
 import { t, useI18n } from '@/i18n'
 import { formatDate } from '@/utils/format'
+import { businessCallUrl, businessWhatsappUrl } from '@/utils/phone'
 import { withdrawalStamp } from './useConsent'
 import { rememberConsentTarget } from './useConsentSync'
 import type { ApiError, DurationBucket, LeadChannel, LeadInput, LocationCode, PassengersBucket } from '@/types'
@@ -178,8 +179,8 @@ async function complete(): Promise<boolean> {
     if (isNew) track('route_a_complete', { duration: answers.duration, category: answers.categorySlug }, lead.eventId)
     lead.leadId = res._id
     lead.code = res.code
-    lead.whatsappUrl = /^https:\/\/wa\.me\/\d{7,}/.test(res.whatsappUrl) ? res.whatsappUrl : whatsappLink(buildMessage())
-    lead.phoneUrl = res.phoneUrl?.length > 7 ? res.phoneUrl : phoneLink
+    lead.whatsappUrl = businessWhatsappUrl(res.whatsappUrl)
+    lead.phoneUrl = businessCallUrl(res.phoneUrl)
     return true
   } catch (e) {
     saveError.value = (e as ApiError).message || t('common.errors.generic')
@@ -229,13 +230,13 @@ function openUrl(url: string) {
 function openWhatsapp() {
   markChannel('whatsapp')
   track('whatsapp_open', { from: 'route_a', code: lead.code })
-  openUrl(lead.whatsappUrl || whatsappLink(buildMessage()))
+  openUrl(businessWhatsappUrl(lead.whatsappUrl) || whatsappLink(buildMessage()))
 }
 
 function callNow() {
   markChannel('call')
   track('call_click', { from: 'route_a', code: lead.code })
-  window.location.href = lead.phoneUrl || phoneLink
+  window.location.href = businessCallUrl(lead.phoneUrl) || phoneLink
 }
 
 /** Último recurso cuando el lead no se pudo guardar. */

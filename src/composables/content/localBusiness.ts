@@ -1,9 +1,11 @@
 import { site } from '../../config/brand'
+import { businessEmail, businessPhone } from '../../utils/phone'
 import type { PublicConfig } from '@/types'
 
 // Compartido por la versión HTML inicial y la vista con datos del panel.
 // No inferir dirección comercial, precios ni horarios del punto de entrega.
 export function localBusinessSchema(b?: PublicConfig['business']) {
+  const telephone = businessPhone(b?.phone) || site.phone
   const social = [b?.instagram, b?.facebook, b?.tiktok].filter(Boolean) as string[]
   return {
     '@context': 'https://schema.org',
@@ -13,13 +15,13 @@ export function localBusinessSchema(b?: PublicConfig['business']) {
     url: site.url,
     logo: `${site.url}/icons/icon-512.png`,
     image: `${site.url}/og.jpg`,
-    telephone: b?.phone || site.phone,
-    email: b?.email || site.email,
+    telephone,
+    email: businessEmail(b?.email) || site.email,
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'reservations',
       availableLanguage: ['es', 'en'],
-      telephone: b?.phone || site.phone,
+      telephone,
     },
     currenciesAccepted: 'USD',
     address: {

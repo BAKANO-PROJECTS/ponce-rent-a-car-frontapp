@@ -29,7 +29,8 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 
 <template>
   <div class="who" :aria-busy="saving">
-    <div class="who__options" role="radiogroup" :aria-label="t('routeA.who.title')">
+    <p id="category-save-note">{{ t('routeA.who.saveNote') }}</p>
+    <div class="who__options" role="radiogroup" :aria-label="t('routeA.who.title')" aria-describedby="category-save-note">
       <OptionCard
         v-for="(cat, i) in ROUTE_A_CATEGORIES"
         :key="cat.slug"
