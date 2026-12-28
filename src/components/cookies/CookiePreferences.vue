@@ -2,11 +2,13 @@
 import { reactive, watch } from 'vue'
 import { useI18n } from '@/i18n'
 import { useConsent } from '@/composables/useConsent'
+import { useConsentSync } from '@/composables/useConsentSync'
 import { useBodyScroll } from '@/composables/useBodyScroll'
 
 /** Panel de preferencias: tres categorías, las necesarias siempre encendidas. */
 const { t } = useI18n()
 const { consent, panelOpen, save, acceptAll, closePanel } = useConsent()
+const { pending, failed, retry } = useConsentSync()
 const draft = reactive({ analytics: false, marketing: false })
 
 watch(
@@ -62,6 +64,10 @@ const toggles = [
             </button>
           </header>
           <p class="prefs__text">{{ t('common.cookies.prefsText') }}</p>
+          <p v-if="pending" role="status">{{ t('common.cookies.withdrawalPending') }}</p>
+          <button v-if="failed" type="button" class="btn btn--ghost" @click="retry">
+            {{ t('common.actions.retry') }}
+          </button>
 
           <ul class="prefs__list">
             <li class="prefs__item">

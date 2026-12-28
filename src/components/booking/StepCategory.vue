@@ -5,6 +5,7 @@ import { useI18n } from '@/i18n'
 import { useCatalogStore } from '@/stores/catalog'
 import { track } from '@/composables/useAnalytics'
 import { booking, openCategory } from '@/composables/booking/useBookingState'
+import { canSelectCategory } from '@/composables/booking/useBookingStart'
 import CategoryAccordion from './CategoryAccordion.vue'
 import type { Category, CategoryUnit } from '@/types'
 
@@ -56,7 +57,7 @@ function toggle(c: Category) {
 }
 
 function pick(c: Category, unit: CategoryUnit | null) {
-  if (c.availableUnits === 0) return
+  if (!canSelectCategory(c)) return
   if (booking.categorySlug !== c.slug) booking.reservation = null
   booking.categorySlug = c.slug
   booking.preferredUnit = unit ? `${unit.brand} ${unit.model}${unit.year ? ` ${unit.year}` : ''}`.trim() : ''
@@ -68,7 +69,7 @@ function pick(c: Category, unit: CategoryUnit | null) {
 
 <template>
   <div class="cats">
-    <template v-if="catalog.loading && !catalog.categories.length">
+    <template v-if="!catalog.categories.length && !catalog.needsAdvisor">
       <div v-for="i in 3" :key="i" class="cats__ghost">
         <span class="skeleton cats__ghost-img"></span>
         <span class="skeleton cats__ghost-line"></span>
@@ -76,16 +77,18 @@ function pick(c: Category, unit: CategoryUnit | null) {
       </div>
     </template>
 
-    <div v-else-if="!catalog.categories.length" class="cats__empty">
+    <div v-else-if="!catalog.categories.length" class="cats__empty" role="status">
       <i class="fa-solid fa-headset" aria-hidden="true"></i>
-      <p>{{ t(catalog.error ? 'booking.category.empty' : 'content.fleet.emptyText') }}</p>
+      <p>{{ t(catalog.error ? 'booking.category.empty' : 'booking.category.noCatalog') }}</p>
       <RouterLink
         :to="{ path: '/ayudame-a-elegir', query: { lugar: route.query.lugar, categoria: linked || undefined } }"
         class="btn btn--blue"
       >
         {{ t('common.actions.helpMeChoose') }}
       </RouterLink>
-      <button type="button" class="btn btn--ghost" @click="catalog.load(true)">{{ t('common.actions.retry') }}</button>
+      <button v-if="catalog.error" type="button" class="btn btn--ghost" @click="catalog.load(true)">
+        {{ t('common.actions.retry') }}
+      </button>
     </div>
 
     <TransitionGroup v-else name="stagger" tag="div" class="cats__list" appear>

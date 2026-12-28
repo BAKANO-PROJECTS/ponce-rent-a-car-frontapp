@@ -11,6 +11,7 @@
     "build": "vue-tsc -b && vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
     "typecheck": "vue-tsc -b --force",
+    "test": "node --test scripts/*.test.mjs",
     "format": "prettier --write \"src/**/*.{ts,vue,scss,json,md}\""
   },
   "dependencies": {

@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from '@/i18n'
 import { money } from '@/utils/format'
 import { publicService } from '@/services/public.service'
+import { canSelectCategory } from '@/composables/booking/useBookingStart'
 import ExpandTransition from '@/components/content/ExpandTransition.vue'
 import TransmissionFilter, { type TransmissionFilterValue } from './TransmissionFilter.vue'
 import UnitCard from './UnitCard.vue'
@@ -54,7 +55,7 @@ watch(
 const visible = computed(() =>
   (units.value || []).filter((u) => filter.value === 'all' || u.transmission === filter.value),
 )
-const soldOut = computed(() => props.category.availableUnits === 0)
+const soldOut = computed(() => !canSelectCategory(props.category))
 const guarantee = computed(() => props.category.guarantee || 0)
 </script>
 

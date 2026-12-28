@@ -1,6 +1,6 @@
 import { shallowRef } from 'vue'
 import type { Attribution } from '@/types'
-import { useConsent } from './useConsent'
+import { useConsent, withdrawalStamp } from './useConsent'
 import { resolveApiBaseUrl } from '@/services/httpBase'
 
 const key = 'ponce_campaign_v2'
@@ -8,6 +8,7 @@ const lifetime = 30 * 86400000
 type Origin = Partial<Attribution> & { expires: number; visitorId?: string; visitorUntil?: number }
 const current = shallowRef<Origin>()
 const arrival = new URL(location.href)
+const arrivalMarketingStamp = withdrawalStamp().marketing
 
 export function privatePage(path = location.pathname) {
   return (
@@ -37,6 +38,8 @@ function source(name: string) {
 }
 
 function click(name: string) {
+  // Una aceptación posterior no debe volver a leer el clic de la llegada ya revocada.
+  if (withdrawalStamp().marketing !== arrivalMarketingStamp) return ''
   const value = arrival.searchParams.get(name) || ''
   return /^[a-zA-Z0-9._~-]{1,500}$/.test(value) ? value : ''
 }
@@ -137,7 +140,7 @@ export function getAttribution(): Partial<Attribution> {
     result.gaClientId = gaIdentity.client || cookie('_ga')?.match(/(\d+\.\d+)$/)?.[1]
     result.gaSessionId = gaIdentity.session
   }
-  if (marketing) {
+  if (marketing && withdrawalStamp().marketing === arrivalMarketingStamp) {
     result.fbp = cookie('_fbp')
     result.fbc = current.value?.fbc || cookie('_fbc')
   }

@@ -6,11 +6,13 @@ import { useUserStore } from './stores/user'
 import { useToastStore } from './stores/toast'
 import { vReveal } from './directives/reveal'
 import { captureAttribution, loadAnalytics } from './composables/useAnalytics'
+import { startConsentSync } from './composables/useConsentSync'
 import '@/styles/global.scss'
 
 // Con consentimiento vigente, retener el origen antes del primer cambio de ruta.
 captureAttribution()
 loadAnalytics()
+startConsentSync()
 
 const app = createApp(App)
 const pinia = createPinia()
