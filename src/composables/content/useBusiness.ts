@@ -3,6 +3,7 @@ import { useCatalogStore } from '@/stores/catalog'
 import { site, whatsappLink } from '@/config/site'
 import { useI18n } from '@/i18n'
 import { track } from '@/composables/useAnalytics'
+import { businessEmail, businessPhone } from '@/utils/phone'
 
 /**
  * Datos de contacto del negocio: manda lo que el dueño editó en el panel y,
@@ -15,12 +16,12 @@ export function useBusiness() {
 
   const b = computed(() => catalog.config?.business)
 
-  const phone = computed(() => b.value?.phone || site.phone)
-  const whatsapp = computed(() => (b.value?.whatsapp || site.whatsapp).replace(/\D/g, ''))
+  const phone = computed(() => businessPhone(b.value?.phone) || site.phone)
+  const whatsapp = computed(() => businessPhone(b.value?.whatsapp).slice(1) || site.whatsapp)
   const phoneDisplay = computed(() =>
-    b.value?.phone ? prettyPhone(b.value.phone) : site.phoneDisplay,
+    phone.value === site.phone ? site.phoneDisplay : prettyPhone(phone.value),
   )
-  const email = computed(() => b.value?.email || site.email)
+  const email = computed(() => businessEmail(b.value?.email) || site.email)
   const address = computed(() => b.value?.address || '')
   const mapsUrl = computed(() => b.value?.mapsUrl || '')
   const hours = computed(() => tx(b.value?.hours))

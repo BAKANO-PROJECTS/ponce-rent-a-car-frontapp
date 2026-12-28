@@ -74,3 +74,28 @@ export function fromE164(value: string): { country: DialCountry; national: strin
 export function isE164(value: string): boolean {
   return /^\+[1-9]\d{7,14}$/.test(value)
 }
+
+/** Contactos del negocio. El panel admite el prefijo internacional con o sin +. */
+export function businessPhone(raw?: string): string {
+  if (typeof raw !== 'string' || !/^\+?[\d\s()\-]+$/.test(raw.trim())) return ''
+  const digits = raw.replace(/\D/g, '')
+  if (digits.startsWith('593') && !/^593(?:9\d{8}|[2-7]\d{7})$/.test(digits)) return ''
+  return isE164(`+${digits}`) ? `+${digits}` : ''
+}
+
+export function businessEmail(raw?: string): string {
+  const email = typeof raw === 'string' ? raw.trim() : ''
+  return /^[^\s@?#/]+@[^\s@?#/]+\.[^\s@?#/]+$/.test(email) ? email : ''
+}
+
+export function businessCallUrl(raw?: string): string {
+  if (typeof raw !== 'string' || !raw.startsWith('tel:')) return ''
+  const number = businessPhone(raw.slice(4))
+  return number ? `tel:${number}` : ''
+}
+
+export function businessWhatsappUrl(raw?: string): string {
+  if (typeof raw !== 'string') return ''
+  const match = /^https:\/\/wa\.me\/(\d+)(?:\?text=[^\s&#]*)?$/.exec(raw)
+  return match && businessPhone(match[1]) ? raw : ''
+}

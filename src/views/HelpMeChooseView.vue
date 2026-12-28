@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from '@/i18n'
 import { useSeo } from '@/composables/useSeo'
 import { track } from '@/composables/useAnalytics'
+import { useBusiness } from '@/composables/content/useBusiness'
 import { ROUTE_A_TOTAL, useRouteA } from '@/composables/useRouteA'
 import StepShell from '@/components/ui/StepShell.vue'
 import StepWhen from '@/components/route-a/StepWhen.vue'
@@ -16,6 +17,7 @@ import StepChannel from '@/components/route-a/StepChannel.vue'
  * El paso vive en ?paso=1..4 para que el botón atrás del teléfono funcione.
  */
 const { t } = useI18n()
+const business = useBusiness()
 const route = useRoute()
 const router = useRouter()
 const { whenDone, maxStep, lead, setEntry, reset } = useRouteA()
@@ -93,7 +95,19 @@ useSeo(() => ({
       :eyebrow="screens.eyebrow"
       @back="back"
     >
-      <StepWhen v-if="step === 1" />
+      <template v-if="step === 1">
+        <StepWhen />
+        <a
+          class="btn btn--ghost btn--block route-a__whatsapp"
+          :href="business.waLink(t('content.cta.waMessage'))"
+          target="_blank"
+          rel="noopener noreferrer"
+          @click="business.onWhatsapp('route_a_direct')"
+        >
+          <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+          {{ t('routeA.directWhatsapp') }}
+        </a>
+      </template>
       <StepWhere v-else-if="step === 2" @done="go(3)" />
       <StepWho v-else-if="step === 3" @done="go(4)" />
       <StepChannel v-else @edit="go(1)" />

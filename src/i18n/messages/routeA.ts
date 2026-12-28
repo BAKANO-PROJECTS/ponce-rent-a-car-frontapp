@@ -20,8 +20,10 @@ const es = {
     hotel: 'Lo llevamos a donde te hospedas',
     other: 'Lo coordinamos con tu asesor',
   },
+  directWhatsapp: 'Escribir por WhatsApp sin responder preguntas',
   who: {
     title: '¿Qué categoría se adapta mejor a tu viaje?',
+    saveNote: 'Al elegir una categoría, guardaremos tus respuestas y te daremos un código de consulta.',
     subtitle: 'Elige la que más se parezca. Tu asesor afina el modelo contigo.',
     cats: {
       sedan: {
@@ -92,8 +94,10 @@ const en: typeof es = {
     hotel: 'We bring it to where you are staying',
     other: 'We will arrange it with your agent',
   },
+  directWhatsapp: 'Message us on WhatsApp without answering questions',
   who: {
     title: 'Which category fits your trip best?',
+    saveNote: 'Choosing a category saves your answers and gives you a reference code.',
     subtitle: 'Pick the closest one. Your agent fine-tunes the model with you.',
     cats: {
       sedan: {
