@@ -20,6 +20,7 @@ import StepReview from '@/components/booking/StepReview.vue'
 import StepContract from '@/components/booking/StepContract.vue'
 import StepPayment from '@/components/booking/StepPayment.vue'
 import { booking, openCategory } from '@/composables/booking/useBookingState'
+import { watchBookingStart } from '@/composables/booking/useBookingStart'
 import { startQuoteWatcher } from '@/composables/booking/useQuote'
 import { useBookingFlow, creating } from '@/composables/booking/useBookingFlow'
 import { direction, TOTAL_STEPS, type StepKey } from '@/composables/booking/useBookingSteps'
@@ -79,17 +80,8 @@ if (slug) openCategory.value = slug
 onMounted(async () => {
   catalog.load()
   startQuoteWatcher()
-  // Este evento también dispara begin_checkout. Esperar al catálogo incluso tras un reintento.
-  let started = false
-  watch(
-    () => catalog.loaded && !catalog.error && catalog.categories.some((c) => (c.availableUnits ?? 0) > 0),
-    (ready) => {
-      if (!ready || started) return
-      started = true
-      track('route_b_start', { step: step.value })
-    },
-    { immediate: true },
-  )
+  // route_b_start también dispara begin_checkout.
+  watchBookingStart(catalog, () => track('route_b_start', { step: step.value }))
 
   // ?promo=slug (desde /promociones): el backend aplica el descuento al cotizar.
   const promo = typeof route.query.promo === 'string' ? route.query.promo.trim().toLowerCase() : ''
