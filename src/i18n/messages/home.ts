@@ -13,6 +13,7 @@ const es = {
   },
   hero: {
     eyebrow: 'Alquiler de autos en Guayaquil',
+    flag: 'Bandera de Ecuador con el escudo nacional',
     title: 'Tu próximo viaje por Guayaquil.',
     subtitle: 'Muévete por Guayaquil con libertad. Entrega en el aeropuerto o en tu hotel.',
     trust: {
@@ -188,6 +189,7 @@ const en: typeof es = {
   },
   hero: {
     eyebrow: 'Car rental in Guayaquil',
+    flag: 'Flag of Ecuador with the national coat of arms',
     title: 'Your next drive in Guayaquil.',
     subtitle: 'Get around Guayaquil freely. Delivered at the airport or your hotel.',
     trust: {

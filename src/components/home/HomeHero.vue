@@ -44,7 +44,13 @@ const chips = computed(() => [
     <div class="hero__inner">
       <div class="hero__copy">
         <p class="hero__eyebrow">
-          <span class="hero__dot"></span>
+          <img
+            class="hero__flag"
+            src="/images/bandera-ecuador.webp"
+            width="96"
+            height="64"
+            :alt="t('home.hero.flag')"
+          />
           {{ t('home.hero.eyebrow') }}
         </p>
         <h1 class="hero__title" :aria-label="t('home.hero.title')">
@@ -170,12 +176,12 @@ const chips = computed(() => [
     color: $accent;
   }
 
-  &__dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: $accent;
-    box-shadow: 0 0 0 4px rgba($accent, 0.2);
+  &__flag {
+    flex: none;
+    width: clamp(4.5rem, 10vw, 6rem);
+    height: auto;
+    border-radius: 3px;
+    box-shadow: 0 2px 10px rgba($navy, 0.35);
   }
 
   &__title {

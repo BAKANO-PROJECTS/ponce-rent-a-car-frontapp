@@ -185,6 +185,19 @@ const routes: Array<RouteRecordRaw> = [
 
   // Panel administrativo
   {
+    path: '/guia',
+    name: 'GuideSetup',
+    component: () => import('@/views/admin/GuideSetupView.vue'),
+    meta: {
+      title: 'Guía de conexión',
+      layout: 'bare',
+      requiresAuth: true,
+      requiresStaff: true,
+      requiresAdmin: true,
+      noindex: true,
+    },
+  },
+  {
     path: '/admin/login',
     name: 'Login',
     component: () => import('@/views/LoginView.vue'),
